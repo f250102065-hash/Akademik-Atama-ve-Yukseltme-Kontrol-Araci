@@ -229,7 +229,7 @@ export function tarihBeyanAdimi(baglam) {
             el(
               'div',
               { sinif: 'izgara izgara--2-md' },
-              tekler.map((alan) => 
+              tekler.map((alan) =>
                 beyanAlani(
                   alan,
                   aday.beyanlar[alan.kod],
