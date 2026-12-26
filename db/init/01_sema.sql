@@ -3,9 +3,9 @@
 -- Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
 -- =====================================================================
 -- Akademik Puan · Veritabanı şeması
--- 9 tablo: adminler ile kural seti tabloları (kural_setleri, kategoriler,
+-- 11 tablo: adminler ile kural seti tabloları (kural_setleri, kategoriler,
 -- faaliyet_turleri, puan_secenekleri, yazar_carpanlari, tavanlar, kosullar,
--- baslica_eser_kurallari).
+-- baslica_eser_kurallari, dil_sinavlari, dil_sinavi_denklikleri).
 -- Bu dosya mysql konteyneri ilk kez başlarken otomatik çalışır;
 -- kural seti verisi 02_kural_seti.sql dosyasındadır.
 -- Karakter kümesi utf8mb4, karşılaştırma utf8mb4_turkish_ci'dir.
@@ -169,4 +169,45 @@ CREATE TABLE `baslica_eser_kurallari` (
 
     PRIMARY KEY (`id`),
     CONSTRAINT `baslica_eser_kurallari_kural_seti_id_fkey` FOREIGN KEY (`kural_seti_id`) REFERENCES `kural_setleri`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+
+-- ---------------------------------------------------------------------
+-- 10. Yabancı dil sınavları (Madde 2.6)
+--     dil boşsa merkezi sınavdır (KPDS, ÜDS, YDS, e-YDS, YÖKDİL): puanı doğrudan
+--     sayılır, denklik satırı yoktur. giris PUAN ise sayı, DUZEY ise
+--     düzey / derece seçimi alınır. gecerlilik_yil sınav tarihinden sayılır.
+-- ---------------------------------------------------------------------
+CREATE TABLE `dil_sinavlari` (
+    `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    `kural_seti_id` INTEGER UNSIGNED NOT NULL,
+    `kod` VARCHAR(30) NOT NULL,
+    `ad` VARCHAR(100) NOT NULL,
+    `dil` VARCHAR(30) NULL,
+    `giris` ENUM('PUAN', 'DUZEY') NOT NULL,
+    `ust_puan` DECIMAL(6, 2) NULL,
+    `gecerlilik_yil` SMALLINT NOT NULL DEFAULT 5,
+    `sira` SMALLINT NOT NULL,
+
+    UNIQUE INDEX `dil_sinavlari_kural_seti_id_kod_key`(`kural_seti_id`, `kod`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `dil_sinavlari_kural_seti_id_fkey` FOREIGN KEY (`kural_seti_id`) REFERENCES `kural_setleri`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+
+-- ---------------------------------------------------------------------
+-- 11. Sınav denklikleri (KPDS/ÜDS/YDS/e-YDS karşılıkları)
+--     PUAN sınavında alt_sinir puanı aşmayan en yüksek satır geçerlidir;
+--     DUZEY sınavında satır kod ile seçilir (alt_sinir boş).
+-- ---------------------------------------------------------------------
+CREATE TABLE `dil_sinavi_denklikleri` (
+    `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    `dil_sinavi_id` INTEGER UNSIGNED NOT NULL,
+    `kod` VARCHAR(30) NOT NULL,
+    `etiket` VARCHAR(100) NOT NULL,
+    `alt_sinir` DECIMAL(6, 2) NULL,
+    `puan` DECIMAL(5, 2) NOT NULL,
+    `sira` SMALLINT NOT NULL,
+
+    UNIQUE INDEX `dil_sinavi_denklikleri_dil_sinavi_id_kod_key`(`dil_sinavi_id`, `kod`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `dil_sinavi_denklikleri_dil_sinavi_id_fkey` FOREIGN KEY (`dil_sinavi_id`) REFERENCES `dil_sinavlari`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;

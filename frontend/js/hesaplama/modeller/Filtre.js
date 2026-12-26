@@ -8,6 +8,12 @@ import { OzellikSuzgeci } from './OzellikSuzgeci.js';
 const TARIH_SINIRI_ADLARI = { doktora: 'doktora', docentlik: 'doçentlik', sonAtama: 'son atama' };
 
 /**
+ * Unvan tarihleri: unvanın alındığı gün yayımlanan eser "unvanı aldıktan sonra" sayılır (Madde 11a, 13a).
+ * Son atama tarihi (Madde 8) unvan tarihi değildir; faaliyet bu tarihten kesin olarak sonra olmalıdır.
+ */
+const UNVAN_SINIRLARI = new Set(['doktora', 'docentlik']);
+
+/**
  * Bir puanlı faaliyetin bir tavan ya da koşul kapsamında sayılıp sayılmadığını belirler.
  */
 export class Filtre {
@@ -16,13 +22,15 @@ export class Filtre {
    * `ozellikSuzgeci` verilirse adı geçen kodlarda beyan edilen seçenek / özellik de aranır
    * (ör. "C-2 (BKCI, Scopus)": `{ "C-2": { "secenek": ["bkciScopus"] } }`, bkz. OzellikSuzgeci).
    * @param {{kodlar?: string[], kategoriler?: string[], tarihSiniri?: 'doktora'|'docentlik'|'sonAtama'|null,
-   *   kendiTezindenHaric?: boolean, ozellikSuzgeci?: Object<string, Object<string, any[]>>|null}} [secenekler]
+   *   kendiTezindenHaric?: boolean, tezden?: boolean, ozellikSuzgeci?: Object<string, Object<string, any[]>>|null}} [secenekler]
    */
-  constructor({ kodlar = [], kategoriler = [], tarihSiniri = null, kendiTezindenHaric = false, ozellikSuzgeci = null } = {}) {
+  constructor({ kodlar = [], kategoriler = [], tarihSiniri = null, kendiTezindenHaric = false, tezden = false, ozellikSuzgeci = null } = {}) {
     this.kodlar = new Set(kodlar);
     this.kategoriler = new Set(kategoriler);
     this.tarihSiniri = tarihSiniri;
     this.kendiTezindenHaric = kendiTezindenHaric;
+    /** Yalnız adayın kendi lisansüstü tezinden üretilenler (Madde 9d, 10d). */
+    this.tezden = tezden;
     this.ozellikSuzgeci = ozellikSuzgeci === null || ozellikSuzgeci === undefined ? null : new OzellikSuzgeci(ozellikSuzgeci);
   }
 
@@ -52,7 +60,7 @@ export class Filtre {
         const sinir = aday === null ? null : aday.sinirTarihi(this.tarihSiniri);
         if (sinir === null) {
           nedenler.push(`${ad} tarihi girilmemiş`);
-        } else if (!pf.faaliyet.sonrasindaMi(sinir)) {
+        } else if (!pf.faaliyet.sonrasindaMi(sinir, { ayniGunDahil: UNVAN_SINIRLARI.has(this.tarihSiniri) })) {
           nedenler.push(`${ad} tarihinden önce`);
         }
       }
@@ -60,6 +68,9 @@ export class Filtre {
 
     if (this.kendiTezindenHaric && pf.faaliyet.ozellik('kendiTezinden')) {
       nedenler.push('kendi tezinden üretilmiş');
+    }
+    if (this.tezden && !pf.faaliyet.ozellik('kendiTezinden')) {
+      nedenler.push('kendi tezinden üretilmemiş');
     }
 
     return nedenler;

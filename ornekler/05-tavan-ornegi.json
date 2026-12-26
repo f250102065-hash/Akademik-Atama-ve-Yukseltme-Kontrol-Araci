@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "kuralSetiGuncellenme": "2026-11-29T09:00:00.000Z",
+  "kuralSetiGuncellenme": "2026-12-26T13:00:00.000Z",
   "aday": {
     "kadro": "DOCENT",
     "temelAlan": "MIM_SOS_SAG",
@@ -9,6 +9,8 @@
     "sonAtamaTarihi": "2020-10-01",
     "beyanlar": {
       "DERS_VEYA_TEZ": true,
+      "DIL_SINAVI": "YDS",
+      "DIL_SINAV_TARIHI": "2024-04-07",
       "DIL_PUANI": 70
     }
   },

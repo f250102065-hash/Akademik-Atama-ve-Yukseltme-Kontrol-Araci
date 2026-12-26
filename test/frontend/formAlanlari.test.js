@@ -71,10 +71,11 @@ describe('formAlanlari - yönteme göre alanlar', () => {
     for (const kod of ['H-2', 'J-1', 'K-5', 'R-2']) expect(adlar(kod)).not.toContain('ozellikler.ikinciDanisman');
   });
 
-  it('her türde başlık, tarih ve kendi tezimden onayı vardır', () => {
+  it('her türde başlık ve tarih, jüri / komite üyeliği (H-2, H-3) dışında kendi tezimden onayı vardır', () => {
     for (const tur of kuralSeti.faaliyetTurleri) {
       const a = formAlanlari(tur, kuralSeti, 'DOCENT').map((x) => x.ad);
-      expect(a, tur.kod).toEqual(expect.arrayContaining(['baslik', 'tarih', 'ozellikler.kendiTezinden']));
+      expect(a, tur.kod).toEqual(expect.arrayContaining(['baslik', 'tarih']));
+      expect(a.includes('ozellikler.kendiTezinden'), tur.kod).toBe(!['H-2', 'H-3'].includes(tur.kod));
     }
   });
 });
@@ -179,7 +180,7 @@ describe('beyanAlanlari', () => {
     const tip = Object.fromEntries(b.map((x) => [x.kod, x.tip]));
     expect(tip).toMatchObject({
       DERS_VEYA_TEZ: 'onay',
-      DIL_PUANI: 'sayi',
+      DIL_PUANI: 'dilSinavi',
       YABANCI_DIL_BOLUM: 'onay',
       SANAYI_ISBIRLIGI: 'onay',
       POSTDOK_AY: 'sayi',
@@ -198,7 +199,7 @@ describe('beyanAlanlari', () => {
   });
 
   it('temel alana göre süzülür', () => {
-    expect(kodlar(beyanAlanlari(kuralSeti, 'DR_OGR_UYESI', 'MUH'))).toContain('TEZDEN_IKI_FAALIYET');
+    expect(kodlar(beyanAlanlari(kuralSeti, 'PROFESOR', 'MUH'))).toContain('DOCENTLIK_SONRASI_CALISMA_YIL');
     expect(kodlar(beyanAlanlari(kuralSeti, 'DOCENT', 'MIM_SOS_SAG'))).toContain('DERS_VEYA_TEZ');
   });
 
@@ -240,7 +241,7 @@ describe('beyanAlanlari', () => {
     }
     expect([...kodlar].sort()).toEqual(
       [
-        'SANAYI_ISBIRLIGI', 'POSTDOK_AY', 'ARGE_PROJESI', 'ATAMA_YIL', 'TEZDEN_IKI_FAALIYET', 'DIL_PUANI',
+        'SANAYI_ISBIRLIGI', 'POSTDOK_AY', 'ARGE_PROJESI', 'ATAMA_YIL', 'DIL_PUANI',
         'YABANCI_DIL_BOLUM', 'DERS_VEYA_TEZ', 'LISANSUSTU_TEZ_YONETIMI', 'TIK_UYELIGI_PROGRAMSIZ',
         'TEZ_SAVUNMASI_PROGRAMSIZ', 'DOCENTLIK_SONRASI_CALISMA_YIL', 'LISANSUSTU_PROGRAMI_VAR',
       ].sort(),

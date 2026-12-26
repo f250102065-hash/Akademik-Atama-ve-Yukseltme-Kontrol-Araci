@@ -65,6 +65,10 @@ export function seedDepolar(ek = {}) {
     tavanlar: idAta(seedOku('tavanlar.json', [])),
     kosullar: idAta(seedOku('kosullar.json', [])),
     baslicaEserKurallari: idAta(seedOku('baslica-eser.json', [])),
+    dilSinavlari: idAta(seedOku('dil-sinavlari.json', [])).map((s) => ({
+      ...s,
+      denklikler: s.denklikler.map((/** @type {any} */ d, /** @type {number} */ i) => ({ id: i + 1, sira: i + 1, ...d })),
+    })),
     ...ek,
   });
 }

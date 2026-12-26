@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "kuralSetiGuncellenme": "2026-11-29T09:00:00.000Z",
+  "kuralSetiGuncellenme": "2026-12-26T13:00:00.000Z",
   "aday": {
     "kadro": "PROFESOR",
     "temelAlan": "MIM_SOS_SAG",
@@ -11,8 +11,17 @@
       "ARGE_PROJESI": true,
       "LISANSUSTU_PROGRAMI_VAR": true,
       "LISANSUSTU_TEZ_YONETIMI": true,
-      "DIL_PUANI": 82,
-      "DOCENTLIK_SONRASI_CALISMA_YIL": 9
+      "DIL_SINAVI": "TOEFL_IBT",
+      "DIL_SINAV_TARIHI": "2025-05-17",
+      "DIL_PUANI": 100,
+      "DOCENTLIK_SONRASI_CALISMA_YIL": 9,
+      "ARGE_KAYNAK": "TUBITAK",
+      "ARGE_PROJE_ADI": "Örnek Ar-Ge projesi",
+      "ARGE_ROL": "yurutucu",
+      "ARGE_EKIP": "Örnek Aday (yürütücü), Örnek Araştırmacı (araştırmacı)",
+      "ARGE_BASLANGIC": "2021-03-01",
+      "ARGE_DURUM": "tamamlandi",
+      "ARGE_BITIS": "2023-03-01"
     }
   },
   "faaliyetler": [
@@ -336,7 +345,13 @@
       "yazarSirasi": 1,
       "miktar": 1,
       "baslicaEser": false,
-      "ozellikler": {}
+      "ozellikler": {
+        "juriUyesi1": "Örnek Üye Bir",
+        "juriUyesi2": "Örnek Üye İki",
+        "juriUyesi3": "Örnek Üye Üç",
+        "juriUyesi4": "Örnek Üye Dört",
+        "juriUyesi5": "Örnek Üye Beş"
+      }
     },
     {
       "id": "ornek-027",

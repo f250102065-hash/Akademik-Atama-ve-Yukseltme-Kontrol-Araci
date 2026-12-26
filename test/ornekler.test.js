@@ -19,20 +19,23 @@ const klasor = `${kok}ornekler/`;
 const kuralSetiJson = JSON.parse(readFileSync(`${kok}test/frontend/yardimcilar/kuralSeti.json`, 'utf8'));
 const kuralSeti = KuralSeti.jsondanOlustur(kuralSetiJson);
 // Canlı kural setinin sürüm damgası (db/init/02_kural_seti.sql); örnekler bununla uyarısız yüklenir.
-const GUNCEL_DAMGA = '2026-11-29T09:00:00.000Z';
+const GUNCEL_DAMGA = '2026-12-26T13:00:00.000Z';
 const ESKI_DAMGA = '2026-10-01T09:00:00.000Z';
 
 const BEKLENEN = {
   '01-docent-muhendislik-sartlari-sagliyor.json': { kadro: 'DOCENT', alan: 'MUH', toplam: 847.1, saglanan: 10, kosul: 10, eksik: [], faaliyet: 27 },
   '02-docent-eksik-kosullar.json': { kadro: 'DOCENT', alan: 'MUH', toplam: 323.1, saglanan: 4, kosul: 10, eksik: ['7', '11a', '11c', '11g', '11h', '11i'], faaliyet: 14 },
   '03-profesor-saglik.json': { kadro: 'PROFESOR', alan: 'MIM_SOS_SAG', toplam: 886.6, saglanan: 11, kosul: 11, eksik: [], faaliyet: 28 },
-  '04-dr-ogretim-uyesi.json': { kadro: 'DR_OGR_UYESI', alan: 'MUH', toplam: 293.1, saglanan: 10, kosul: 11, eksik: ['9h'], faaliyet: 11 },
+  '04-dr-ogretim-uyesi.json': { kadro: 'DR_OGR_UYESI', alan: 'MUH', toplam: 293.1, saglanan: 9, kosul: 10, eksik: ['9h'], faaliyet: 11 },
   '05-tavan-ornegi.json': { kadro: 'DOCENT', alan: 'MIM_SOS_SAG', toplam: 611.35, saglanan: 7, kosul: 10, eksik: ['7', '12a', '12h'], faaliyet: 23 },
   '06-eski-surum-ve-gecersiz-kod.json': { kadro: 'DOCENT', alan: 'MUH', toplam: 49, saglanan: 3, kosul: 10, eksik: ['7', '11a', '11c', '11d', '11e', '11g', '11h'], faaliyet: 3 },
-  '07-bos-hesap.json': { kadro: 'DR_OGR_UYESI', alan: 'MUH', toplam: 0, saglanan: 0, kosul: 11, eksik: ['7', '9a', '9b', '9c', '9c', '9d', '9d', '9e', '9f', '9g', '9h'], faaliyet: 0 },
+  '07-bos-hesap.json': { kadro: 'DR_OGR_UYESI', alan: 'MUH', toplam: 0, saglanan: 0, kosul: 10, eksik: ['7', '9a', '9b', '9c', '9c', '9d', '9e', '9f', '9g', '9h'], faaliyet: 0 },
   '08-dr-ogretim-uyesi-yeniden-atama.json': { kadro: 'DR_OGR_YENIDEN', alan: 'MUH', toplam: 164.25, saglanan: 1, kosul: 1, eksik: [], faaliyet: 7 },
   '09-beyan-tabanli-kurallar.json': { kadro: 'DOCENT', alan: 'MUH', toplam: 459.5, saglanan: 8, kosul: 10, eksik: ['11c', '11h'], faaliyet: 14 },
 };
+
+/** Dil sınavı alanının (DIL_PUANI) birlikte yazdığı beyanlar. */
+const DIL_BEYANLARI = ['DIL_SINAVI', 'DIL_SINAV_TARIHI', 'DIL_DUZEYI', 'DIL_GECERLILIK_SONU'];
 
 const dosyalar = readdirSync(klasor).filter((ad) => ad.endsWith('.json')).sort();
 const ham = (ad) => readFileSync(`${klasor}${ad}`, 'utf8');
@@ -71,7 +74,8 @@ describe('örnek hesap dosyaları', () => {
     it('beyanlar ve faaliyet özellikleri formdaki gerçek alanlara karşılık gelir', () => {
       const durum = durumOku(ad);
       const { kadro, temelAlan } = durum.aday;
-      const beyanKodlari = beyanAlanlari(kuralSetiJson, kadro, temelAlan).map((a) => a.kod);
+      const beyanKodlari = beyanAlanlari(kuralSetiJson, kadro, temelAlan).flatMap((a) => [a.kod, ...(a.detaylar ?? []).map((d) => d.kod)]);
+      if (beyanKodlari.includes('DIL_PUANI')) beyanKodlari.push(...DIL_BEYANLARI);
       for (const kod of Object.keys(durum.aday.beyanlar)) expect(beyanKodlari, `beyan ${kod}`).toContain(kod);
 
       const kimlikler = new Set();

@@ -6,12 +6,13 @@ import { Kosul } from './Kosul.js';
 
 /**
  * Uygun faaliyet sayısının en az `adet` olmasını ister. `altSart` verilirse
- * uygun faaliyetler içinde `altSart.kodlar` kodlu en az `altSart.adet` faaliyet de aranır.
+ * uygun faaliyetler içinde `altSart.kodlar` kodlu ve / veya `altSart.tezTuru` tezinden (beyan:
+ * `ozellikler.tezTuru`) en az `altSart.adet` faaliyet de aranır.
  */
 export class MinAdetKosulu extends Kosul {
   /**
    * @param {ConstructorParameters<typeof Kosul>[0] & {adet: number,
-   *   altSart?: {kodlar: string[], adet: number}|null}} p
+   *   altSart?: {kodlar?: string[], tezTuru?: string, adet: number}|null}} p
    */
   constructor(p) {
     super(p);
@@ -20,18 +21,33 @@ export class MinAdetKosulu extends Kosul {
   }
 
   /**
-   * Tüketen koşulda önce alt şarta uyan en yüksek puanlılar, sonra kalanlar puana göre
-   * `adet`e tamamlanır; yalnızca seçilenler tüketilir.
+   * @param {import('../modeller/PuanliFaaliyet.js').PuanliFaaliyet} pf
+   * @returns {boolean}
+   */
+  altSartaUyar(pf) {
+    if (this.altSart === null) return false;
+    const { kodlar, tezTuru } = this.altSart;
+    return (kodlar === undefined || kodlar.includes(pf.kod)) && (tezTuru === undefined || pf.faaliyet.ozellik('tezTuru') === tezTuru);
+  }
+
+  /**
+   * Tüketen koşulda hangi eserin kullanılacağını aday seçer: "adet koşulunda kullan" beyanlı
+   * (`ozellikler.adetteKullan`) eserler öne alınır, seçim yoksa ya da eksikse en yüksek puanlılar
+   * kullanılır. Alt şarta uyanlar önce gelir; yalnızca seçilenler tüketilir.
    * @param {import('../modeller/Havuz.js').Havuz} havuz
    * @param {import('../modeller/Aday.js').Aday|null} aday
    */
   degerlendir(havuz, aday) {
-    const adaylar = this.adaylar(havuz, aday);
+    const uygunlar = this.adaylar(havuz, aday);
+    const isaretli = (/** @type {import('../modeller/PuanliFaaliyet.js').PuanliFaaliyet} */ pf) =>
+      pf.faaliyet.ozellik('adetteKullan') === true;
+    const adaylar = this.tuketir
+      ? [...uygunlar.filter(isaretli), ...uygunlar.filter((pf) => !isaretli(pf))]
+      : uygunlar;
     let secilen = adaylar;
     if (this.tuketir) {
-      const altKodlar = this.altSart === null ? [] : this.altSart.kodlar;
       const altAdet = this.altSart === null ? 0 : this.altSart.adet;
-      const once = adaylar.filter((pf) => altKodlar.includes(pf.kod)).slice(0, altAdet);
+      const once = adaylar.filter((pf) => this.altSartaUyar(pf)).slice(0, altAdet);
       const kalan = adaylar.filter((pf) => !once.includes(pf));
       secilen = [...once, ...kalan.slice(0, Math.max(0, this.adet - once.length))];
     }
@@ -42,8 +58,9 @@ export class MinAdetKosulu extends Kosul {
     /** @type {Object<string, any>} */
     let detay = {};
     if (this.altSart !== null) {
-      const altMevcut = adaylar.filter((pf) => this.altSart.kodlar.includes(pf.kod)).length;
+      const altMevcut = adaylar.filter((pf) => this.altSartaUyar(pf)).length;
       detay = { altSartGerekli: this.altSart.adet, altSartMevcut: altMevcut };
+      if (this.altSart.tezTuru !== undefined) detay.altSartTezTuru = this.altSart.tezTuru;
       saglandi = saglandi && altMevcut >= this.altSart.adet;
     }
     return this.sonuc(this.adet, secilen.length, kullanilan, { saglandi, detay });

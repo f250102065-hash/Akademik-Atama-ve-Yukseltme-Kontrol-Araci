@@ -11,7 +11,7 @@ import { sonucAdimi } from '../../frontend/js/sayfalar/hesap/sonuc.js';
 import { baslat } from '../../frontend/js/sayfalar/hesapla.js';
 import {
   acikPencere, alan, alanVarMi, dugme, dugmeVarMi, erisilebilirAciklama, fetchKur, isaretle, kayitYaz,
-  kuralSeti as kuralSetiJson, sayfaYukle, turBul, yaz,
+  kuralSeti as kuralSetiJson, sayfaYukle, TAM_BEYANLAR, turBul, yaz,
 } from './yardimcilar/ortam.js';
 
 const BELGE_NOTU = /belge kontrolü yapılmaz/;
@@ -155,7 +155,7 @@ describe('faaliyet adımı: beyan alanlarıyla kayıt', () => {
   }
 
   it('aynı başlıklı iki makale eklenince ikincisi tabloda işaretli ve puansızdır', async () => {
-    await adimaGel({ kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar: {} });
+    await adimaGel({ kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar: TAM_BEYANLAR });
     for (const baslik of ['Aynı Başlık', 'aynı başlık']) {
       turSec('A', 'A-1a');
       yaz(alan('Başlık'), baslik);
@@ -170,7 +170,7 @@ describe('faaliyet adımı: beyan alanlarıyla kayıt', () => {
   });
 
   it('atıf formunda yeni etiket ve yardım metni görünür; tek isimli patent onayının yardımı formda gösterilir', async () => {
-    await adimaGel({ kadro: 'DR_OGR_UYESI', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar: {} });
+    await adimaGel({ kadro: 'DR_OGR_UYESI', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar: TAM_BEYANLAR });
     turSec('G', 'G-1');
     expect(erisilebilirAciklama(alan('Atıf yapan yayın sayısı'))).toMatch(/Aynı yayındaki birden çok atıf bir sayılır/);
     expect(alanVarMi(/Atıf yapan yayın \(isteğe bağlı\)/)).toBe(true);

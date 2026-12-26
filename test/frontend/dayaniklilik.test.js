@@ -12,14 +12,14 @@ import { sonucAdimi } from '../../frontend/js/sayfalar/hesap/sonuc.js';
 import { baslat as hesaplaBaslat } from '../../frontend/js/sayfalar/hesapla.js';
 import { el } from '../../frontend/js/yardimcilar.js';
 import {
-  acikPencere, alan, bekleyene, dugme, dugmeVarMi, fetchKur, kayitYaz, kuralSeti as kuralSetiJson, sayfaYukle, yanit, yaz,
+  acikPencere, alan, bekleyene, dugme, dugmeVarMi, fetchKur, kayitYaz, kuralSeti as kuralSetiJson, ornekKayit, sayfaYukle, TAM_BEYANLAR, yanit, yaz,
 } from './yardimcilar/ortam.js';
 
 const DAMGA = kuralSetiJson.guncellenmeTarihi;
 const KAYIT = {
   surum: 1,
   kuralSetiGuncellenme: DAMGA,
-  aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', docentlikTarihi: '', sonAtamaTarihi: '', beyanlar: {} },
+  aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', docentlikTarihi: '', sonAtamaTarihi: '', beyanlar: { ...TAM_BEYANLAR } },
   faaliyetler: [
     { id: 'a', kod: 'G-1', baslik: 'Birinci', secenek: null, tarih: '2022-01-01', yazarSayisi: 1, yazarSirasi: 1, miktar: 3, baslicaEser: false, ozellikler: {} },
   ],
@@ -99,9 +99,9 @@ describe('bfcache ve çoklu sekme: başlangıç sayfası', () => {
     const { git } = await baslangicAc();
     kayitYaz(KAYIT); // başka sekme kayıt oluşturdu; bu sayfa bunu henüz bilmiyor
     dugme('Hesaplamaya başla').click();
-    expect(acikPencere()).not.toBeNull();
-    expect(git).not.toHaveBeenCalled();
-    expect(JSON.parse(localStorage.getItem(ANAHTAR)).faaliyetler).toHaveLength(1);
+    expect(git).toHaveBeenCalled();
+    const { profiller } = JSON.parse(localStorage.getItem('akademik-puan-profiller'));
+    expect(profiller.map((p) => p.durum?.faaliyetler.length ?? null)).toEqual([1, null]);
   });
 });
 
@@ -157,7 +157,7 @@ describe('Alan tiplerini normalleştirme', () => {
   it('localStorage ve JSON dosyası aynı normalleştirmeyi kullanır; bozuk kayıt sayfayı patlatmaz', async () => {
     localStorage.setItem(
       ANAHTAR,
-      JSON.stringify({ ...KAYIT, aday: { ...KAYIT.aday, beyanlar: 'x' }, faaliyetler: [{ id: 'x', kod: 'G-1', miktar: 'on', ozellikler: 5 }] }),
+      JSON.stringify({ ...KAYIT, faaliyetler: [{ id: 'x', kod: 'G-1', miktar: 'on', ozellikler: 5 }] }),
     );
     expect(kayitOku().faaliyetler[0].miktar).toBe(1);
     const dosya = new Blob([JSON.stringify({ ...KAYIT, faaliyetler: [{ id: 'x', kod: 'G-1', baslik: 3 }] })]);
@@ -210,7 +210,7 @@ describe('Sonuç adımı gereksiz yeniden kurulmaz', () => {
   });
 
   it('sihirbazda sürüm uyarısı kapatılınca açılan koşul ayrıntıları kapanmaz', async () => {
-    kayitYaz({ ...KAYIT, kuralSetiGuncellenme: '2020-01-01T00:00:00.000Z' });
+    kayitYaz({ ...ornekKayit('01-docent-muhendislik-sartlari-sagliyor'), kuralSetiGuncellenme: '2020-01-01T00:00:00.000Z' });
     await hesaplaAc();
     ileri().click();
     ileri().click();

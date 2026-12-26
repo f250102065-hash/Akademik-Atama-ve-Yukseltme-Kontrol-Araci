@@ -93,6 +93,9 @@ const MIKTAR_BIRIMLERI = {
   'S-1': 'adet', 'S-2': 'yil', 'S-3': 'yil', 'S-4': 'yil', 'S-5': 'yil', 'S-6': 'yil', 'S-7': 'yil',
 };
 
+/** Jüri / komite üye sayıları: formda o kadar öğretim üyesi adı istenir (toplantı kararı, Aralık 2026). */
+const JURI_UYE_SAYILARI = { 'H-2': { yuksekLisans: 3, doktora: 5 }, 'H-3': { standart: 3 } };
+
 /** En az süre şartı (Tablo 2): K-6 "en az iki ay", N-1 "en az 3 aylık süreklilik". */
 const MIN_MIKTARLAR = { 'K-6': 2, 'N-1': 3 };
 
@@ -113,7 +116,10 @@ function beklenenYontem(kod) {
   if (kod.startsWith('L-')) return ['DURUM_CARPANLI', { carpanlar: { basvuru: 0.25, onay: 0.5, tescil: 1, ticari: 2 } }];
   if (kod.startsWith('M-')) return ['EKIP', { ekipCarpani: 0.5 }];
   // Yalnız I-1 ve I-2'de ikinci danışmana yarım puan verilir (Tablo 2, I-1,2); diğerlerinde azaltma yoktur.
-  return ['SECENEKLI', { ikinciDanismanCarpani: kod.startsWith('I-') ? 0.5 : 1 }];
+  return ['SECENEKLI', {
+    ikinciDanismanCarpani: kod.startsWith('I-') ? 0.5 : 1,
+    ...(Object.hasOwn(JURI_UYE_SAYILARI, kod) ? { juriUyeSayisi: JURI_UYE_SAYILARI[/** @type {keyof typeof JURI_UYE_SAYILARI} */ (kod)] } : {}),
+  }];
 }
 
 describe('kural-seti.json', () => {
@@ -302,13 +308,12 @@ const O_HAKEMLIK_KODLARI = ['O-1.1', 'O-1.2', 'O-1.3', 'O-1.4', 'O-1.5', 'O-7.1'
  * Son alan açıklamada geçmesi gereken kaynak atfıdır.
  */
 const BEKLENEN_TAVANLAR = [
-  ['GRUP_ADET', { kategoriler: ['B'] }, { grupAlani: 'toplanti', maxAdet: 2 }, null, '(Tablo 2, B)'],
-  ['GRUP_ADET', { kategoriler: ['E'] }, { grupAlani: 'toplanti', maxAdet: 2 }, null, '(Tablo 2, E)'],
+  ['GRUP_ADET', { kategoriler: ['B', 'E'] }, { grupAlani: 'toplanti', maxAdet: 2 }, null, '(Tablo 2, B, E)'],
   ['GRUP_ADET', { kodlar: ['O-5', 'O-11'] }, { grupAlani: 'toplanti', maxAdet: 1 }, null, '(Tablo 2, O-5, 11)'],
   ['DONEMSEL_ADET', { kodlar: ['N-3'] }, { maxAdet: 4, donem: 'yil' }, null, '(Tablo 2, N-3)'],
   ['TOPLAM_ADET', { kodlar: ['N-4'] }, { maxAdet: 10 }, null, '(Tablo 2, N-4)'],
   ['DONEMSEL_ADET', { kodlar: O_HAKEMLIK_KODLARI }, { maxAdet: 10, donem: 'yil' }, null, '(Tablo 2, O-1, 7)'],
-  ['KATEGORI', { kodlar: ['H-1'] }, { ustSinir: 20, pencereYil: 2 }, null, '(Tablo 2, H-1)'],
+  ['KATEGORI', { kodlar: ['H-1'] }, { ustSinir: 20, pencereYil: 2, haricKadrolar: ['DR_OGR_YENIDEN'] }, null, '(Tablo 2, H-1)'],
   ['KATEGORI', { kategoriler: ['O'] }, { ustSinir: 100, pencereYil: null }, null, '(Tablo 1, O başlığı)'],
   ['ORANSAL', { kategoriler: ['G'] }, { oran: 0.2 }, null, '(Tablo 1 ve Tablo 2, G başlığı)'],
   ['KATEGORI', { kodlar: ['H-1'] }, { ustSinir: 5, pencereYil: null }, 'DR_OGR_YENIDEN', '(Madde 8)'],
@@ -335,7 +340,9 @@ describe('tavanlar.json', () => {
       expect(Object.keys(t).sort(), t.aciklama).toEqual(['aciklama', 'kadro', 'kapsam', 'parametreler', 'tip']);
       expect(Object.hasOwn(TAVAN_TIPLERI, t.tip), t.aciklama).toBe(true);
       const [, parametreAdlari] = TAVAN_TIPLERI[/** @type {keyof typeof TAVAN_TIPLERI} */ (t.tip)];
-      expect(Object.keys(t.parametreler).sort(), t.aciklama).toEqual(parametreAdlari);
+      const { haricKadrolar = [], ...parametreler } = t.parametreler;
+      expect(Object.keys(parametreler).sort(), t.aciklama).toEqual(parametreAdlari);
+      for (const kadro of haricKadrolar) expect(KADROLAR, t.aciklama).toContain(kadro);
       expect(t.kadro === null || KADROLAR.includes(t.kadro), t.aciklama).toBe(true);
       expect(t.aciklama.length).toBeGreaterThan(0);
       expect(t.aciklama.length, t.aciklama).toBeLessThanOrEqual(255);
@@ -356,7 +363,7 @@ describe('tavanlar.json', () => {
       const kayit = tavanlar[i];
       const [sinifAdi] = TAVAN_TIPLERI[/** @type {keyof typeof TAVAN_TIPLERI} */ (kayit.tip)];
       expect(nesne.constructor.name, kayit.aciklama).toBe(sinifAdi);
-      for (const [ad, deger] of Object.entries(kayit.parametreler)) expect(nesne[ad], `${kayit.aciklama} ${ad}`).toBe(deger);
+      for (const [ad, deger] of Object.entries(kayit.parametreler)) expect(nesne[ad], `${kayit.aciklama} ${ad}`).toEqual(deger);
       expect(nesne.kadro).toBe(kayit.kadro);
       expect(nesne.aciklama).toBe(kayit.aciklama);
       expect(nesne.kapsam.kodlar.size + nesne.kapsam.kategoriler.size, kayit.aciklama).toBeGreaterThan(0);
@@ -478,7 +485,7 @@ describe('seedDepolar', () => {
     ], { kadro: 'DOCENT', temelAlan: 'MUH', basvuruTarihi: '2027-05-01' });
     expect(rapor.uyarilar).toEqual([]);
     expect(puanlar(rapor)).toEqual({ e3: 2.4, g1: 130, h1: 20 });
-    expect(rapor.liste.find((pf) => pf.id === 'g1')?.notlar).toEqual([`${tavanlar[8].aciklama}: 180 → 130`]);
+    expect(rapor.liste.find((pf) => pf.id === 'g1')?.notlar).toEqual([`${tavanlar[7].aciklama}: 180 → 130`]);
   });
 
   test('elle hesaplanmış senaryo: Tablo 2 adet, grup ve bölüm tavanları', async () => {
@@ -523,7 +530,7 @@ describe('seedDepolar', () => {
     const aday = { temelAlan: 'MUH', basvuruTarihi: '2027-05-01' };
     const yeniden = motor.calistir(faaliyetler, { ...aday, kadro: 'DR_OGR_YENIDEN' });
     expect(puanlar(yeniden)).toEqual({ h1: 5, g1: 5, g2: 0 });
-    expect(yeniden.liste.find((pf) => pf.id === 'h1')?.notlar).toEqual([`${tavanlar[9].aciklama}: 8 → 5`]);
+    expect(yeniden.liste.find((pf) => pf.id === 'h1')?.notlar).toEqual([`${tavanlar[8].aciklama}: 8 → 5`]);
     // Doçentlikte Madde 8 sınırları yoktur; G toplamı 650 × %20 = 130'un altındadır.
     expect(puanlar(motor.calistir(faaliyetler, { ...aday, kadro: 'DOCENT' }))).toEqual({ h1: 8, g1: 6, g2: 4 });
   });
@@ -569,7 +576,7 @@ const A_G_KLM = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'K', 'L', 'M'];
 const KLM = ['K', 'L', 'M'];
 const B_F = ['B', 'C', 'D', 'E', 'F'];
 /** Madde 2.6: en az 65, tamamen yabancı dille eğitim yapılan bölümde 85. */
-const DIL = { beyanKodu: 'DIL_PUANI', beklenen: { min: 65, alternatif: { beyanKodu: 'YABANCI_DIL_BOLUM', esit: true, min: 85 } } };
+const DIL = { beyanKodu: 'DIL_PUANI', dilSinavi: true, beklenen: { min: 65, alternatif: { beyanKodu: 'YABANCI_DIL_BOLUM', esit: true, min: 85 } } };
 /** @param {string} beyanKodu */
 const onay = (beyanKodu) => ({ beyanKodu, beklenen: { esit: true } });
 
@@ -586,8 +593,19 @@ const alt = (maddeNo, parametreler) => ({ maddeNo, tip: 'BEYAN', parametreler })
 const MADDE_7 = kosul('7', 'BIRINDEN_BIRI', false, {}, {
   altlar: [
     alt('7.1', onay('SANAYI_ISBIRLIGI')),
-    alt('7.2', { beyanKodu: 'POSTDOK_AY', beklenen: { min: 6 } }),
-    alt('7.3', onay('ARGE_PROJESI')),
+    alt('7.2', { beyanKodu: 'POSTDOK_AY', beklenen: { min: 6 }, detaylar: [{ kod: 'POSTDOK_UNIVERSITE_TURU' }, { kod: 'POSTDOK_UNIVERSITE' }] }),
+    alt('7.3', {
+      ...onay('ARGE_PROJESI'),
+      detaylar: [
+        { kod: 'ARGE_KAYNAK', izinli: ['TUBITAK', 'TUSEB', 'AB', 'TUB', 'BAP_ONCELIKLI'] },
+        { kod: 'ARGE_PROJE_ADI' },
+        { kod: 'ARGE_ROL', izinli: ['yurutucu', 'arastirmaci'] },
+        { kod: 'ARGE_EKIP' },
+        { kod: 'ARGE_BASLANGIC', tarih: true },
+        { kod: 'ARGE_DURUM' },
+        { kod: 'ARGE_BITIS', tarih: true, sonra: 'ARGE_BASLANGIC', kosul: { beyanKodu: 'ARGE_DURUM', esit: 'tamamlandi' } },
+      ],
+    }),
   ],
 });
 /** Madde 8: son atama tarihinden sonra, her atama yılı için 25 puan. */
@@ -620,8 +638,7 @@ const BEKLENEN_KOSULLAR = {
     kosul('9b', 'MIN_PUAN', true, { kodlar: [...A4, 'A-3a'], esik: 60, ...GORUR }),
     kosul('9c', 'MIN_ADET', false, { kodlar: ['D-1', 'D-3'], adet: 2, altSart: { kodlar: ['D-1'], adet: 1 } }),
     kosul('9c', 'MIN_ADET', false, { kodlar: ['B-1', 'E-1'], adet: 2 }),
-    kosul('9d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'D-1'], adet: 2 }),
-    kosul('9d', 'BEYAN', false, onay('TEZDEN_IKI_FAALIYET')),
+    kosul('9d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'D-1'], adet: 2, tezden: true, altSart: { adet: 1, tezTuru: 'doktora' } }),
     kosul('9e', 'IKAMELI_PUAN', true, { kategoriler: KLM, esik: 15, ikame: { kodlar: [...A4, 'A-3a'] }, ...GORUR }),
     kosul('9f', 'MIN_PUAN', false, { kategoriler: A_G_KLM, esik: 150 }),
     kosul('9g', 'MIN_PUAN', false, { esik: 250 }, { referansToplam: true }),
@@ -632,8 +649,7 @@ const BEKLENEN_KOSULLAR = {
     kosul('10a', 'BASLICA_ESER', true, { adet: 1 }),
     kosul('10b', 'MIN_PUAN', true, { kodlar: [...A4, 'A-3a', 'A-3b', 'C-1', 'C-2', 'D-1'], esik: 60, ...GORUR }),
     kosul('10c', 'MIN_ADET', false, { kodlar: ['B-1', 'B-3', 'D-1', 'E-1'], adet: 4 }),
-    kosul('10d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'C-1', 'C-2', 'D-1'], adet: 2 }),
-    kosul('10d', 'BEYAN', false, onay('TEZDEN_IKI_FAALIYET')),
+    kosul('10d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'C-1', 'C-2', 'D-1'], adet: 2, tezden: true, altSart: { adet: 1, tezTuru: 'doktora' } }),
     kosul('10e', 'IKAMELI_PUAN', true, {
       kategoriler: KLM, esik: 15, ikame: { kodlar: [...A4, 'A-3a', 'A-3b', 'A-4a', 'B-1', 'B-3', 'C-1', 'C-2'] }, ...GORUR,
     }),
@@ -673,7 +689,7 @@ const BEKLENEN_KOSULLAR = {
       kodlar: [...A4, 'A-3a', 'A-3b', 'C-1', 'C-2', 'D-1'], esik: 100, tarihSiniri: 'doktora', ozellikSuzgeci: C2_BKCI,
     }),
     kosul('12d', 'IKAMELI_PUAN', true, {
-      kategoriler: B_F, esik: 70, altEsik: { esik: 35, tarihSiniri: 'doktora' }, ikame: { kategoriler: ['A'] }, ...GORUR,
+      kategoriler: B_F, esik: 70, altEsik: { esik: 35, tarihSiniri: 'doktora', onceAna: true }, ikame: { kategoriler: ['A'] }, ...GORUR,
     }),
     kosul('12e', 'IKAMELI_PUAN', true, {
       kategoriler: KLM, esik: 30, tarihSiniri: 'doktora', ikame: { kodlar: [...A4, 'A-3a', 'A-3b'] }, ...GORUR,
@@ -688,7 +704,7 @@ const BEKLENEN_KOSULLAR = {
     kosul('13a', 'BASLICA_ESER', true, { adet: 3, enAzBiriSonra: 'docentlik' }),
     kosul('13b', 'MIN_ADET', true, { kodlar: [...A4, 'C-1', 'C-2'], adet: 2, tarihSiniri: 'docentlik', ozellikSuzgeci: C2_BKCI }),
     kosul('13c', 'IKAMELI_PUAN', true, {
-      kategoriler: KLM, esik: 50, tarihSiniri: 'docentlik', ikame: { kodlar: A4 }, ...GORUR,
+      kategoriler: KLM, esik: 50, tarihSiniri: 'docentlik', ikame: { kodlar: A4, tarihSiniri: 'doktora' }, ...GORUR,
     }),
     kosul('13d', 'MIN_PUAN', false, { kategoriler: A_G_KLM, esik: 250, tarihSiniri: 'docentlik' }),
     kosul('13d', 'MIN_PUAN', false, { kategoriler: A_G_KLM, esik: 650 }),
@@ -705,7 +721,7 @@ const BEKLENEN_KOSULLAR = {
     }),
     kosul('14c', 'IKAMELI_PUAN', true, {
       kategoriler: KLM, esik: 50, tarihSiniri: 'docentlik',
-      ikame: { kodlar: [...A4, 'A-3a', 'A-3b', 'C-1', 'C-2'], ozellikSuzgeci: C2_BKCI }, ...GORUR,
+      ikame: { kodlar: [...A4, 'A-3a', 'A-3b', 'C-1', 'C-2'], ozellikSuzgeci: C2_BKCI, tarihSiniri: 'doktora' }, ...GORUR,
     }),
     kosul('14d', 'MIN_PUAN', false, { kategoriler: A_G_KLM, esik: 250, tarihSiniri: 'docentlik' }),
     kosul('14d', 'MIN_PUAN', false, { kategoriler: A_G_KLM, esik: 650 }),
@@ -829,7 +845,7 @@ describe('kosullar.json', () => {
     const hamlar = hamKosullar(kadro, alan);
     expect(hamlar.length).toBeGreaterThan(0);
     expect(ks.kosullar(kadro, alan).map((k) => k.constructor.name)).toEqual(
-      hamlar.map((k) => KOSUL_TIPLERI[/** @type {keyof typeof KOSUL_TIPLERI} */ (k.tip)]),
+      hamlar.map((k) => (k.parametreler.dilSinavi ? 'DilSinaviKosulu' : KOSUL_TIPLERI[/** @type {keyof typeof KOSUL_TIPLERI} */ (k.tip)])),
     );
     const rapor = new HesaplamaMotoru(ks).calistir([], {
       kadro, temelAlan: alan, doktoraTarihi: '2018-06-01', docentlikTarihi: '2022-06-01', basvuruTarihi: '2027-05-01',
@@ -853,7 +869,7 @@ describe('kosullar.json', () => {
       ['11f', 'BeyanKosulu', false],
       ['11g', 'MinPuanKosulu', false],
       ['11h', 'MinPuanKosulu', false],
-      ['11i', 'BeyanKosulu', false],
+      ['11i', 'DilSinaviKosulu', false],
     ]);
     expect(hamKosullar('DOCENT', 'MUH').map((k) => k.sira)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(nesneler[0].altKosullar.map((/** @type {any} */ a) => [a.maddeNo, a.beyanKodu, a.tuketir])).toEqual([
@@ -895,7 +911,7 @@ describe('kosullar.json', () => {
     ];
     const aday = {
       kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2018-06-01', basvuruTarihi: '2027-05-01',
-      beyanlar: { POSTDOK_AY: 6, DERS_VEYA_TEZ: true, DIL_PUANI: 70 },
+      beyanlar: { POSTDOK_AY: 6, POSTDOK_UNIVERSITE_TURU: 'teknik', POSTDOK_UNIVERSITE: 'Örnek Teknik Üniversitesi', DERS_VEYA_TEZ: true, DIL_SINAVI: 'YDS', DIL_SINAV_TARIHI: '2025-04-06', DIL_PUANI: 70 },
     };
     const rapor = motor.calistir(faaliyetler, aday);
     expect(rapor.uyarilar).toEqual([]);
@@ -1096,5 +1112,47 @@ describe('baslica-eser.json', () => {
           .sort((a, b) => a.secenekNo - b.secenekNo).map((r) => r.faaliyetKodlari),
       );
     }
+  });
+});
+
+describe('dil-sinavlari.json (ÖSYM Eşdeğerlikler Dokümanı, 11.03.2025)', () => {
+  /** @type {any[]} */
+  const sinavlar = seedOku('dil-sinavlari.json');
+  /** @param {string} kod */
+  const tablo = (kod) => sinavlar.find((s) => s.kod === kod).denklikler.map((/** @type {any} */ d) => [d.etiket, d.puan]);
+
+  test('5 merkezi sınav ve 15 eşdeğer sınav vardır; hepsi 5 yıl geçerlidir', () => {
+    expect(sinavlar.filter((s) => s.dil === null).map((s) => s.ad)).toEqual(['YDS', 'e-YDS', 'KPDS', 'ÜDS', 'YÖKDİL']);
+    expect(sinavlar.filter((s) => s.dil !== null).map((s) => [s.kod, s.denklikler.length])).toEqual([
+      ['CAMBRIDGE_C2', 3], ['CAMBRIDGE_C1', 3], ['LINGUASKILL', 14], ['TOEFL_IBT', 13], ['PTE_ACADEMIC', 13],
+      ['OXFORD_ADVANCED', 13], ['OXFORD', 12], ['TESTDAF', 3], ['DSD_II', 2], ['TELC', 12], ['GOETHE', 12],
+      ['DELF_DALF', 3], ['CELI', 3], ['DELE', 3], ['TORFL', 12],
+    ]);
+    expect(sinavlar.every((s) => s.gecerlilikYil === 5)).toBe(true);
+  });
+
+  test('her sınavda kodlar benzersiz, karşılıklar 40-100 arasında; puanlı sınavda alt sınırla birlikte azalır', () => {
+    for (const s of sinavlar) {
+      expect(new Set(s.denklikler.map((/** @type {any} */ d) => d.kod)).size, s.kod).toBe(s.denklikler.length);
+      s.denklikler.forEach((/** @type {any} */ d, /** @type {number} */ i) => {
+        expect(d.puan, `${s.kod} ${d.kod}`).toBeGreaterThanOrEqual(40);
+        expect(d.puan, `${s.kod} ${d.kod}`).toBeLessThanOrEqual(100);
+        if (s.giris === 'DUZEY') expect(d.altSinir).toBeNull();
+        else if (i > 0) {
+          expect(d.altSinir, `${s.kod} ${d.kod}`).toBeLessThan(s.denklikler[i - 1].altSinir);
+          expect(d.puan, `${s.kod} ${d.kod}`).toBeLessThan(s.denklikler[i - 1].puan);
+        }
+      });
+    }
+  });
+
+  test('belgedeki tablolardan seçme satırlar', () => {
+    expect(tablo('TOEFL_IBT')).toEqual([
+      ['120', 100], ['114', 95], ['108', 90], ['102', 85], ['96', 80], ['90', 75], ['84', 70], ['78', 65], ['72', 60], ['66', 55], ['60', 50], ['54', 45], ['48', 40],
+    ]);
+    expect(tablo('PTE_ACADEMIC').slice(5, 9)).toEqual([['75', 75], ['71', 70], ['67', 65], ['55', 60]]);
+    expect(tablo('LINGUASKILL').slice(9)).toEqual([['167-173', 73], ['160-166', 70], ['153-159', 67], ['146-152', 63], ['140-145', 61]]);
+    expect(tablo('TELC').slice(4, 8)).toEqual([['C1 · Sehr Gut', 80], ['C1 · Gut', 75], ['C1 · Befriedigend', 70], ['C1 · Ausreichend', 65]]);
+    expect(tablo('TORFL').slice(0, 4)).toEqual([['Level 4 · 93-100', 100], ['Level 4 · 84-92', 95], ['Level 4 · 75-83', 90], ['Level 4 · 66-74', 85]]);
   });
 });

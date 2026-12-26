@@ -46,3 +46,27 @@
 .adim-karti__ikon {
   color: var(--camgobegi);
 }
+
+.basvuru-listesi {
+  display: grid;
+  gap: var(--a-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.basvuru-listesi__oge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a-2);
+  padding: var(--a-3);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+}
+
+.basvuru-listesi__metin {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

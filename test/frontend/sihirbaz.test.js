@@ -8,7 +8,7 @@ import { baslangicDurumu } from '../../frontend/js/kayit.js';
 import { baslat, eksikAlanlar, ulasilabilirSonAdim } from '../../frontend/js/sayfalar/hesapla.js';
 import {
   acikPencere, alan, alanVarMi, bekleyene, dosyaSec, dugme, dugmeVarMi, erisilebilirAciklama, fetchKur, kayitOku,
-  kayitYaz, kuralSeti as kuralSetiJson, metinBul, sayfaYukle, yaz,
+  kayitYaz, kuralSeti as kuralSetiJson, metinBul, ornekKayit, sayfaYukle, TAM_BEYANLAR, yaz,
 } from './yardimcilar/ortam.js';
 
 async function ac() {
@@ -80,7 +80,7 @@ describe('Hesap sihirbazı', () => {
     expect(neden()).toBe('');
     expect(ileri().hasAttribute('aria-describedby')).toBe(false);
     ileri().click();
-    expect(neden()).toBe('Devam etmek için gerekli: Doktora tarihi');
+    expect(neden()).toMatch(/^Devam etmek için gerekli: Doktora tarihi · Sağlanması gereken koşullar: Madde 7, /);
   });
 
   it('kart seçimi aria-pressed ile yansır; seçim değişince eskisi bırakılır', async () => {
@@ -101,7 +101,7 @@ describe('Hesap sihirbazı', () => {
     dugme('Profesör').click();
     dugme('Mühendislik').click();
     ileri().click();
-    expect(neden()).toBe('Devam etmek için gerekli: Doktora tarihi, Doçentlik tarihi');
+    expect(neden()).toMatch(/^Devam etmek için gerekli: Doktora tarihi, Doçentlik tarihi · Sağlanması gereken koşullar: Madde 7, /);
   });
 
   it('beyanda kısa etiket ve birim görünür, tam koşul metni ipucundadır; onaylar anahtardır', async () => {
@@ -109,22 +109,22 @@ describe('Hesap sihirbazı', () => {
     dugme('Doçent').click();
     dugme('Mühendislik').click();
     ileri().click();
-    const dil = alan('Yabancı dil puanı');
-    const kutu = dil.closest('.alan__kutu');
+    yaz(alan('Sınav'), 'YDS');
+    const kutu = alan('YDS puanı').closest('.alan__kutu');
     expect(kutu.textContent).toContain('puan');
-    const ipucu = dugme('Yabancı dil puanı: açıklama', kutu);
+    const ipucu = dugme('Yabancı dil sınavı: açıklama', kutu.closest('fieldset'));
     expect(erisilebilirAciklama(ipucu)).toMatch(/Merkezi yabancı dil sınavından/);
     expect(document.getElementById(ipucu.getAttribute('aria-describedby')).getAttribute('role')).toBe('tooltip');
 
-    const anahtar = alan(/Ar-Ge projesi/);
+    const anahtar = alan(/Ders verme ya da tez yönetimi/);
     expect(anahtar.getAttribute('role')).toBe('switch');
     expect(anahtar.checked).toBe(false);
     anahtar.click();
     expect(anahtar.checked).toBe(true);
-    expect(kayitOku().aday.beyanlar.ARGE_PROJESI).toBe(true);
+    expect(kayitOku().aday.beyanlar.DERS_VEYA_TEZ).toBe(true);
     const grup = anahtar.closest('[role="group"]');
-    expect(grup.getAttribute('aria-label')).toBe('Ar-Ge projesi');
-    expect(erisilebilirAciklama(dugme('Ar-Ge projesi: açıklama', grup))).toMatch(/TÜBİTAK/);
+    expect(grup.getAttribute('aria-label')).toBe('Ders verme ya da tez yönetimi');
+    expect(erisilebilirAciklama(dugme('Ders verme ya da tez yönetimi: açıklama', grup))).toMatch(/asıl tez danışmanı/);
   });
 
   it('sayısal beyan Number olarak, boş değer undefined olarak kaydedilir', async () => {
@@ -132,9 +132,10 @@ describe('Hesap sihirbazı', () => {
     dugme('Doçent').click();
     dugme('Mühendislik').click();
     ileri().click();
-    yaz(alan('Yabancı dil puanı'), '72');
+    yaz(alan('Sınav'), 'YDS');
+    yaz(alan('YDS puanı'), '72');
     expect(kayitOku().aday.beyanlar.DIL_PUANI).toBe(72);
-    yaz(alan('Yabancı dil puanı'), '');
+    yaz(alan('YDS puanı'), '');
     expect(kayitOku().aday.beyanlar.DIL_PUANI).toBeUndefined();
   });
 
@@ -149,17 +150,17 @@ describe('Hesap sihirbazı', () => {
     expect(etkinAdim()).toBe('Kadro ve alan');
   });
 
-  it('doçent + MUH: 2. adımda DIL_PUANI var, doçentlik/son atama yok; doktora tarihi olmadan ilerlenmez', async () => {
+  it('doçent + MUH: 2. adımda dil sınavı var, doçentlik/son atama yok; doktora tarihi olmadan ilerlenmez', async () => {
     await ac();
     dugme('Doçent').click();
     dugme('Mühendislik').click();
     ileri().click();
-    expect(alanVarMi('Yabancı dil puanı')).toBe(true);
+    expect(alanVarMi('Sınav')).toBe(true);
     expect(alanVarMi(/Doçentlik tarihi/)).toBe(false);
     expect(alanVarMi(/Son atama tarihi/)).toBe(false);
     expect(ileri().disabled).toBe(true);
     yaz(alan(/Doktora tarihi/), '2015-06-01');
-    expect(ileri().disabled).toBe(false);
+    expect(neden()).not.toContain('Doktora tarihi');
   });
 
   it('PROFESOR için doçentlik tarihi zorunludur', async () => {
@@ -170,9 +171,9 @@ describe('Hesap sihirbazı', () => {
     yaz(alan(/Doktora tarihi/), '2015-06-01');
     const docentlik = alan(/Doçentlik tarihi/);
     expect(docentlik.required).toBe(true);
-    expect(ileri().disabled).toBe(true);
+    expect(neden()).toContain('Doçentlik tarihi');
     yaz(docentlik, '2019-03-01');
-    expect(ileri().disabled).toBe(false);
+    expect(neden()).not.toContain('Doçentlik tarihi');
   });
 
   it('DR_OGR_YENIDEN için son atama tarihi (zorunlu), yardım metni ve ATAMA_YIL alanı görünür', async () => {
@@ -190,6 +191,8 @@ describe('Hesap sihirbazı', () => {
     expect(erisilebilirAciklama(dugme('Son atamadan bu yana süre: açıklama'))).toMatch(new RegExp(`en az ${esik} puan aranır`));
     expect(ileri().disabled).toBe(true);
     yaz(son, '2022-09-01');
+    expect(neden()).toBe('Sağlanması gereken koşullar: Son atamadan bu yana süre (Madde 8)');
+    yaz(alan('Son atamadan bu yana süre'), '4');
     expect(ileri().disabled).toBe(false);
   });
 
@@ -199,7 +202,9 @@ describe('Hesap sihirbazı', () => {
     dugme('Mühendislik').click();
     ileri().click();
     yaz(alan(/Doktora tarihi/), '2015-06-01');
-    yaz(alan('Yabancı dil puanı'), '72');
+    yaz(alan('Sınav'), 'YDS');
+    yaz(alan('Sınav tarihi'), '2026-04-05');
+    yaz(alan('YDS puanı'), '72');
 
     await ac();
     expect(etkinAdim()).toBe('Kadro ve alan');
@@ -207,7 +212,9 @@ describe('Hesap sihirbazı', () => {
     expect(dugme('Mühendislik').getAttribute('aria-pressed')).toBe('true');
     ileri().click();
     expect(alan(/Doktora tarihi/).value).toBe('2015-06-01');
-    expect(alan('Yabancı dil puanı').value).toBe('72');
+    expect(alan('Sınav').value).toBe('YDS');
+    expect(alan('Sınav tarihi').value).toBe('2026-04-05');
+    expect(alan('YDS puanı').value).toBe('72');
   });
 
   it('Geri düğmesi önceki adıma döner', async () => {
@@ -221,7 +228,7 @@ describe('Hesap sihirbazı', () => {
   });
 
   it('son adımda İleri pasiftir ve neden yazmaz', async () => {
-    kayitYaz({ surum: 1, kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi, aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01' }, faaliyetler: [] });
+    kayitYaz({ ...ornekKayit('01-docent-muhendislik-sartlari-sagliyor'), kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi });
     await ac();
     ileri().click();
     ileri().click();
@@ -314,7 +321,7 @@ describe('Verileri temizle', () => {
 
 describe('JSON yükle (sihirbaz)', () => {
   it('yüklenince adım ilk eksik gereksinimin adımına çekilir', async () => {
-    kayitYaz({ surum: 1, kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi, aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01' }, faaliyetler: [] });
+    kayitYaz({ surum: 1, kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi, aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar: TAM_BEYANLAR }, faaliyetler: [] });
     await ac();
     ileri().click();
     ileri().click();

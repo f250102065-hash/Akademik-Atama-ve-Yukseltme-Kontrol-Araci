@@ -3,15 +3,18 @@
 // Copyright (C) 2026 Ramazan Eren Tepe
 // Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
 import { kuralSetiDeposuOlustur } from '../api.js';
+import { basvuruCubuguBagla } from '../bilesenler/basvuruCubugu.js';
 import { altCubukYuksekliginiIzle } from '../bilesenler/altCubuk.js';
 import { adimGostergesiBagla } from '../bilesenler/adimGostergesi.js';
 import { kabuguBagla } from '../bilesenler/kabuk.js';
 import { menuBagla } from '../bilesenler/menu.js';
 import { pencereAc, pencereKapat } from '../bilesenler/pencere.js';
 import { uyariKutusu } from '../bilesenler/uyari.js';
+import { beyanBilgisi } from '../hesap/etiketler.js';
 import { raporHesapla } from '../hesap/hesap.js';
 import { jsonIndir, jsonYukle, UYARI_ANAHTARI } from '../jsonDosya.js';
 import { kayitDeposuOlustur, kayitSenkronla, SURUM_UYARISI } from '../kayit.js';
+import { profilDeposuOlustur } from '../profiller.js';
 import { oturumDeposu } from '../yardimcilar.js';
 import { faaliyetlerAdimi } from './hesap/faaliyetler.js';
 import { kadroAlanAdimi } from './hesap/kadroAlan.js';
@@ -39,11 +42,44 @@ export function eksikAlanlar(adim, aday) {
 }
 
 /**
- * Gereksinimi karşılanmamış ilk adım; hepsi hazırsa son adım.
- * @param {any} aday
+ * Yalnız 2. adımdaki beyanlarla sağlanabilen koşul mu? (beyan koşulu, bütün seçenekleri beyan olan koşul
+ * ya da atama yılı beyanı girilmemiş koşul)
+ * @param {any} sonuc
+ * @returns {boolean}
  */
-export function ulasilabilirSonAdim(aday) {
-  const eksik = ADIMLAR.findIndex((_, adim) => eksikAlanlar(adim, aday).length > 0);
+function beyanKosuluMu(sonuc) {
+  if (sonuc.detay?.beyanKodu || sonuc.detay?.esikCarpaniEksik) return true;
+  const altlar = sonuc.altSonuclar ?? [];
+  return altlar.length > 0 && altlar.every(beyanKosuluMu);
+}
+
+/**
+ * Adımda ilerlemeyi engelleyen, sağlanmamış koşullar: 2. adımda beyan koşulları, 3. adımda bütün koşullar.
+ * Rapor yoksa (hesaplama hatası) engel çıkmaz; hata Sonuç adımında gösterilir.
+ * @param {number} adim
+ * @param {any|null} rapor
+ * @returns {string[]} kullanıcıya yazılacak adlar
+ */
+export function eksikKosullar(adim, rapor) {
+  if (!rapor || (adim !== 1 && adim !== 2)) return [];
+  const eksik = rapor.kosulSonuclari.filter((/** @type {any} */ k) => !k.saglandi && (adim === 2 || beyanKosuluMu(k)));
+  return [
+    ...new Set(
+      eksik.map((/** @type {any} */ k) => {
+        const ad = adim === 1 ? beyanBilgisi(k.detay?.beyanKodu ?? (k.detay?.esikCarpaniEksik ? 'ATAMA_YIL' : ''))?.etiket : undefined;
+        return ad ? `${ad} (Madde ${k.maddeNo})` : `Madde ${k.maddeNo}`;
+      }),
+    ),
+  ];
+}
+
+/**
+ * Gereksinimi karşılanmamış ilk adım (eksik alan ya da sağlanmamış koşul); hepsi hazırsa son adım.
+ * @param {any} aday
+ * @param {any|null} [rapor]
+ */
+export function ulasilabilirSonAdim(aday, rapor = null) {
+  const eksik = ADIMLAR.findIndex((_, adim) => eksikAlanlar(adim, aday).length > 0 || eksikKosullar(adim, rapor).length > 0);
   return eksik === -1 ? ADIMLAR.length - 1 : eksik;
 }
 
@@ -68,6 +104,21 @@ export function baslat({ depoSecenekleri } = {}) {
   const yuklemeHatasi = /** @type {HTMLElement} */ (document.getElementById('yukleme-hatasi'));
   const dosyaGirdisi = /** @type {HTMLInputElement} */ (document.getElementById('json-dosyasi'));
   const temizlePenceresi = /** @type {HTMLDialogElement} */ (document.getElementById('temizle-penceresi'));
+
+  const cubuk = basvuruCubuguBagla(/** @type {HTMLElement} */ (document.getElementById('basvuru-cubugu')), profilDeposuOlustur(kayit), (oldu) => {
+    yuklemeHatasi.hidden = oldu;
+    yuklemeHatasi.replaceChildren(
+      ...(oldu ? [] : [uyariKutusu({ tur: 'hata', icerik: 'Başvuru değiştirilemedi: tarayıcı deposu dolu olabilir. Verilerinizi JSON olarak indirin.' })]),
+    );
+    if (!oldu) {
+      cubuk.guncelle();
+      return;
+    }
+    // Başka başvuruya geçince sihirbaz baştan başlar; önceki başvurunun uyarısı taşınmaz.
+    uyari = null;
+    istenenAdim = 0;
+    ciz();
+  });
 
   let istenenAdim = 0;
   let hazir = false;
@@ -165,11 +216,14 @@ export function baslat({ depoSecenekleri } = {}) {
     const { durum } = kayit;
     const { aday } = durum;
 
-    const sinir = ulasilabilirSonAdim(aday);
+    const guncelRapor = rapor().rapor;
+    const sinir = ulasilabilirSonAdim(aday, guncelRapor);
     if (istenenAdim > sinir) istenenAdim = sinir;
     const adim = istenenAdim;
     const sonAdim = adim === ADIMLAR.length - 1;
     const eksik = eksikAlanlar(adim, aday);
+    const kosullar = eksikKosullar(adim, guncelRapor);
+    const kilitli = eksik.length > 0 || kosullar.length > 0;
 
     // Kayıt başka bir kural seti sürümüyle düzenlenmişse uyarılır; kapatmak ya da düzenlemek damgayı yeniler.
     const surumEski = Boolean(veri?.guncellenmeTarihi && durum.kuralSetiGuncellenme && durum.kuralSetiGuncellenme !== veri.guncellenmeTarihi);
@@ -207,9 +261,14 @@ export function baslat({ depoSecenekleri } = {}) {
     }
 
     geri.disabled = adim === 0;
-    neden.textContent = !sonAdim && eksik.length > 0 ? `Devam etmek için gerekli: ${eksik.join(', ')}` : '';
-    ileri.disabled = sonAdim || eksik.length > 0;
-    if (eksik.length > 0) ileri.setAttribute('aria-describedby', 'ileri-nedeni');
+    neden.textContent = [
+      eksik.length > 0 && `Devam etmek için gerekli: ${eksik.join(', ')}`,
+      kosullar.length > 0 && `Sağlanması gereken koşullar: ${kosullar.join(', ')}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    ileri.disabled = sonAdim || kilitli;
+    if (kilitli) ileri.setAttribute('aria-describedby', 'ileri-nedeni');
     else ileri.removeAttribute('aria-describedby');
   }
 
@@ -217,7 +276,7 @@ export function baslat({ depoSecenekleri } = {}) {
     if (istenenAdim > 0) adimaGit(istenenAdim - 1);
   });
   ileri.addEventListener('click', () => {
-    const sinir = ulasilabilirSonAdim(kayit.durum.aday);
+    const sinir = ulasilabilirSonAdim(kayit.durum.aday, rapor().rapor);
     if (istenenAdim < sinir) adimaGit(istenenAdim + 1);
   });
 
@@ -267,6 +326,7 @@ export function baslat({ depoSecenekleri } = {}) {
 
   kayit.abone((_durum, eylem) => {
     if (KAYIT_DEGISTIREN.has(eylem.tur)) yenidenKur = true;
+    cubuk.guncelle();
     ciz();
   });
   kayitSenkronla(kayit);

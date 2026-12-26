@@ -16,6 +16,12 @@ export function canliOzetOlustur({ kompakt = false } = {}) {
   /** @type {any} */
   let sonRapor = null;
   let sonDuyuru = '';
+  /** @type {Map<string, any>} */
+  let faaliyetler = new Map();
+  const ad = (/** @type {string} */ id) => {
+    const f = faaliyetler.get(id);
+    return f ? `${f.baslik || f.kod} (${f.kod})` : id;
+  };
 
   const anahtarKimligi = kimlikUret('sadece-eksik');
   const toplam = el('p', { sinif: 'genel-toplam sayi' });
@@ -56,13 +62,14 @@ export function canliOzetOlustur({ kompakt = false } = {}) {
     if (!sonRapor) return;
     const sonuclar = sonRapor.kosulSonuclari.filter((/** @type {any} */ k) => !sadeceEksik || !k.saglandi);
     liste.replaceChildren(
-      ...(sonuclar.length === 0 ? [el('p', { sinif: 'kucuk soluk', metin: 'Eksik koşul yok.' })] : sonuclar.map(kosulIlerleme)),
+      ...(sonuclar.length === 0 ? [el('p', { sinif: 'kucuk soluk', metin: 'Eksik koşul yok.' })] : sonuclar.map((/** @type {any} */ s) => kosulIlerleme(s, ad))),
     );
   }
 
-  /** @param {any|null} rapor */
-  function guncelle(rapor) {
+  /** @param {any|null} rapor @param {any[]} [kayitlar] kayıttaki faaliyetler (nedenlerde adları yazılır) */
+  function guncelle(rapor, kayitlar = []) {
     sonRapor = rapor;
+    faaliyetler = new Map(kayitlar.map((f) => [f.id, f]));
     kok.hidden = !rapor;
     if (!rapor) return;
     const saglanan = rapor.kosulSonuclari.filter((/** @type {any} */ k) => k.saglandi).length;

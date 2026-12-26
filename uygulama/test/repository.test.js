@@ -114,6 +114,22 @@ describe('kuralSetiRepository', () => {
     expect(s.kosullar[0]).toEqual({ id: 1, tuketir: true, referansToplam: false });
   });
 
+  test('denklikleri dil sınavına bağlar', async () => {
+    const db = {
+      execute: async (/** @type {string} */ sql) => {
+        if (sql.includes('FROM kural_setleri')) return [[{ id: 1 }]];
+        if (sql.includes('FROM dil_sinavlari WHERE')) return [[{ id: 1, kod: 'YDS' }, { id: 8, kod: 'TOEFL_IBT' }]];
+        if (sql.includes('FROM dil_sinavi_denklikleri')) return [[{ id: 4, dilSinaviId: 8, kod: '78' }]];
+        return [[]];
+      },
+    };
+    const s = await kuralSetiRepository(db).satirlari();
+    expect(s.dilSinavlari).toEqual([
+      { id: 1, kod: 'YDS', denklikler: [] },
+      { id: 8, kod: 'TOEFL_IBT', denklikler: [{ id: 4, dilSinaviId: 8, kod: '78' }] },
+    ]);
+  });
+
   test('güncelleme yalnızca tanımlı alanları yazar, JSON metne çevrilir', async () => {
     const db = sahteBaglanti([{ affectedRows: 1 }]);
     await kuralSetiRepository(db).faaliyetTuruGuncelle(4, { yontemParametreleri: { a: 1 }, aktif: false });

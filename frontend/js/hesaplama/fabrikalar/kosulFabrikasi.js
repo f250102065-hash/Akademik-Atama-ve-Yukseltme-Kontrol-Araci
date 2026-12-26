@@ -7,6 +7,7 @@ import { MinPuanKosulu } from '../kosul/MinPuanKosulu.js';
 import { MinAdetKosulu } from '../kosul/MinAdetKosulu.js';
 import { IkameliPuanKosulu } from '../kosul/IkameliPuanKosulu.js';
 import { BeyanKosulu } from '../kosul/BeyanKosulu.js';
+import { DilSinaviKosulu } from '../kosul/DilSinaviKosulu.js';
 import { BirindenBiriKosulu } from '../kosul/BirindenBiriKosulu.js';
 import { BaslicaEserKosulu } from '../kosul/BaslicaEserKosulu.js';
 
@@ -20,10 +21,10 @@ const TIPLER = [
  * `tuketmez` verilirse `tuketir` her zaman false olur (parametreler geçersiz kılamaz).
  * @param {Object<string, any>} kayit
  * @param {{baslicaTanimi?: import('../kosul/BaslicaEserTanimi.js').BaslicaEserTanimi,
- *   tuketmez?: boolean}} [secenekler]
+ *   dilSinavlari?: import('../dilSinavi.js').DilSinavi[], tuketmez?: boolean}} [secenekler]
  * @returns {import('../kosul/Kosul.js').Kosul}
  */
-export function kosulOlustur(kayit, { baslicaTanimi, tuketmez = false } = {}) {
+export function kosulOlustur(kayit, { baslicaTanimi, dilSinavlari = [], tuketmez = false } = {}) {
   if (!TIPLER.includes(kayit.tip)) {
     throw new Error(`Bilinmeyen koşul tipi: ${kayit.tip}`);
   }
@@ -43,12 +44,16 @@ export function kosulOlustur(kayit, { baslicaTanimi, tuketmez = false } = {}) {
         ikameFiltre: new Filtre({ tarihSiniri: p.tarihSiniri, ...p.ikame }),
       });
     case 'BEYAN':
-      return new BeyanKosulu(p);
+      if (p.dilSinavi !== true) return new BeyanKosulu(p);
+      if (dilSinavlari.length === 0) {
+        throw new Error(`Yabancı dil koşulu için sınav listesi verilmedi: ${kayit.maddeNo}`);
+      }
+      return new DilSinaviKosulu({ ...p, sinavlar: dilSinavlari });
     case 'BIRINDEN_BIRI':
       return new BirindenBiriKosulu({
         ...p,
         altKosullar: (kayit.altlar ?? []).map((/** @type {any} */ a) =>
-          kosulOlustur(a, { baslicaTanimi, tuketmez: true }),
+          kosulOlustur(a, { baslicaTanimi, dilSinavlari, tuketmez: true }),
         ),
       });
     default:

@@ -91,7 +91,7 @@ describe('Kayıtlı hesap', () => {
     await ac();
     const devam = dugme('Kaldığın yerden devam et');
     expect(devam.getAttribute('href')).toBe('/hesapla.html');
-    expect(dugme('Hesaplamaya başla').classList.contains('dugme--cerceveli')).toBe(true);
+    expect(dugme('Yeni başvuru').classList.contains('dugme--cerceveli')).toBe(true);
   });
 });
 
@@ -104,67 +104,72 @@ describe('Hesaplamaya başla', () => {
     expect(kayitOku()).toMatchObject({ faaliyetler: [], kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi });
   });
 
-  it('kayıt varken onay penceresi açılır; Vazgeç hiçbir şeyi değiştirmez', async () => {
+  it('kayıt varken yeni başvuru ayrı profil açar; eski başvuru listede kalır ve açılabilir', async () => {
     kayitYaz(KAYIT);
     const { git } = await ac();
-    dugme('Hesaplamaya başla').click();
+    dugme('Yeni başvuru').click();
+    expect(git).toHaveBeenCalledWith('/hesapla.html');
+    expect(kayitOku()).toMatchObject({ aday: { kadro: null }, faaliyetler: [], kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi });
+    await ac();
+    expect(satirlar()).toEqual(['Doçent — Mühendislik']);
+    dugme('Aç: Doçent — Mühendislik').click();
+    expect(kayitOku()).toEqual(KAYIT);
+  });
+});
+
+const satirlar = () => [...document.querySelectorAll('#basvuru-listesi .kalin')].map((p) => p.textContent);
+
+describe('Başvurularım: silme', () => {
+  const sil = 'Sil: Doçent — Mühendislik';
+
+  it('onay ister; Vazgeç hiçbir şeyi değiştirmez', async () => {
+    kayitYaz(KAYIT);
+    await ac();
+    dugme(sil).click();
     const pencere = acikPencere();
-    expect(erisilebilirAd(pencere)).toBe('Yeni hesap başlatılsın mı?');
-    expect(erisilebilirAciklama(pencere)).toBe(
-      'Yeni hesap başlatılırsa bu tarayıcıdaki önceki hesap (2 faaliyet) silinir. İsterseniz önce JSON olarak indirin.',
-    );
+    expect(erisilebilirAd(pencere)).toBe('Başvuru silinsin mi?');
+    expect(erisilebilirAciklama(pencere)).toMatch(/“Doçent — Mühendislik” başvurusu \(2 faaliyet\) bu tarayıcıdan silinir ve geri alınamaz/);
     dugme('Vazgeç', pencere).click();
     expect(acikPencere()).toBeNull();
     expect(kayitOku()).toEqual(KAYIT);
-    expect(git).not.toHaveBeenCalled();
-    expect(dugmeVarMi('Kaldığın yerden devam et')).toBe(true);
   });
 
   it('Esc (cancel) pencereyi kapatır ve odağı düğmeye geri verir', async () => {
     kayitYaz(KAYIT);
     await ac();
-    const basla = dugme('Hesaplamaya başla');
-    basla.focus();
-    basla.click();
-    const pencere = acikPencere();
-    pencere.dispatchEvent(new Event('cancel', { cancelable: true }));
+    dugme(sil).focus();
+    dugme(sil).click();
+    acikPencere().dispatchEvent(new Event('cancel', { cancelable: true }));
     expect(acikPencere()).toBeNull();
-    expect(document.activeElement).toBe(basla);
+    expect(document.activeElement).toBe(dugme(sil));
   });
 
-  it('"Önce JSON indir" indirir ve pencere açık kalır', async () => {
+  it('"Önce JSON indir" silinecek başvuruyu indirir ve pencere açık kalır', async () => {
     kayitYaz(KAYIT);
     const olustur = vi.fn(() => 'blob:sahte');
     URL.createObjectURL = olustur;
     URL.revokeObjectURL = vi.fn();
-    const tikla = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await ac();
-    dugme('Hesaplamaya başla').click();
+    dugme(sil).click();
     dugme('Önce JSON indir').click();
-    expect(olustur).toHaveBeenCalledTimes(1);
-    expect(tikla).toHaveBeenCalledTimes(1);
     expect(acikPencere()).not.toBeNull();
-    expect(kayitOku()).toEqual(KAYIT);
-    const dosya = olustur.mock.calls[0][0];
     const metin = await new Promise((coz) => {
       const o = new FileReader();
       o.onload = () => coz(o.result);
-      o.readAsText(dosya);
+      o.readAsText(olustur.mock.calls[0][0]);
     });
-    expect(JSON.parse(metin).kuralSetiGuncellenme).toBe(kuralSetiJson.guncellenmeTarihi);
+    expect(JSON.parse(metin)).toEqual(KAYIT);
   });
 
-  it('"Sil ve yeni başlat" boş durum ve güncel damgayla sihirbaza gider', async () => {
+  it('onaylanınca başvuru silinir ve liste gizlenir', async () => {
     kayitYaz(KAYIT);
-    const { git } = await ac();
-    dugme('Hesaplamaya başla').click();
-    dugme('Sil ve yeni başlat').click();
-    expect(acikPencere()).toBeNull();
-    expect(git).toHaveBeenCalledWith('/hesapla.html');
-    const kayit = kayitOku();
-    expect(kayit.faaliyetler).toEqual([]);
-    expect(kayit.aday.kadro).toBeNull();
-    expect(kayit.kuralSetiGuncellenme).toBe(kuralSetiJson.guncellenmeTarihi);
+    await ac();
+    dugme(sil).click();
+    dugme('Sil', acikPencere()).click();
+    expect(kayitOku().faaliyetler).toEqual([]);
+    expect(document.getElementById('basvurular').hidden).toBe(true);
+    expect(dugmeVarMi('Hesaplamaya başla')).toBe(true);
   });
 });
 
@@ -187,6 +192,15 @@ describe('Kayıtlı hesabı yükle (JSON)', () => {
     expect(git).toHaveBeenCalledWith('/hesapla.html');
     expect(kayitOku().aday.kadro).toBe('DOCENT');
     expect(sessionStorage.getItem('akademik-puan-uyari')).toMatch(/farklı bir kural seti sürümüyle oluşturulmuş/);
+  });
+
+  it('yüklenen dosya var olan başvurunun üzerine yazmaz, ayrı başvuru olur', async () => {
+    kayitYaz(KAYIT);
+    const { git } = await ac();
+    dosyaSec(document.getElementById('json-dosyasi'), kayit(kuralSetiJson.guncellenmeTarihi));
+    await bekleyene(() => git.mock.calls.length > 0);
+    await ac();
+    expect(satirlar()).toHaveLength(2);
   });
 
   it('sürüm aynıysa uyarı taşınmaz', async () => {

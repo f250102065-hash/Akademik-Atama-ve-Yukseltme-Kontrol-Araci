@@ -54,7 +54,7 @@ export function kuralSetiRepository(db) {
     async satirlari({ kilitle = false } = {}) {
       const kuralSeti = await ilkKuralSeti(kilitle);
       const k = [kuralSeti.id];
-      const [kategoriler, turler, secenekler, yazarCarpanlari, tavanlar, kosullar, baslicaEserKurallari] = await Promise.all([
+      const [kategoriler, turler, secenekler, yazarCarpanlari, tavanlar, kosullar, baslicaEserKurallari, dilSinavlari, dilDenklikleri] = await Promise.all([
         sorgula(db, 'SELECT id, kural_seti_id AS kuralSetiId, kod, ad, sira FROM kategoriler WHERE kural_seti_id = ?', k),
         sorgula(
           db,
@@ -91,6 +91,18 @@ export function kuralSetiRepository(db) {
              FROM baslica_eser_kurallari WHERE kural_seti_id = ?`,
           k,
         ),
+        sorgula(
+          db,
+          `SELECT id, kural_seti_id AS kuralSetiId, kod, ad, dil, giris, ust_puan AS ustPuan, gecerlilik_yil AS gecerlilikYil, sira
+             FROM dil_sinavlari WHERE kural_seti_id = ?`,
+          k,
+        ),
+        sorgula(
+          db,
+          `SELECT d.id, d.dil_sinavi_id AS dilSinaviId, d.kod, d.etiket, d.alt_sinir AS altSinir, d.puan, d.sira
+             FROM dil_sinavi_denklikleri d JOIN dil_sinavlari s ON s.id = d.dil_sinavi_id WHERE s.kural_seti_id = ?`,
+          k,
+        ),
       ]);
       /** @type {Map<number, any[]>} */
       const secenekHaritasi = new Map();
@@ -111,6 +123,10 @@ export function kuralSetiRepository(db) {
         tavanlar,
         kosullar: kosullar.map((/** @type {any} */ c) => ({ ...c, tuketir: bool(c.tuketir), referansToplam: bool(c.referansToplam) })),
         baslicaEserKurallari,
+        dilSinavlari: dilSinavlari.map((/** @type {any} */ s) => ({
+          ...s,
+          denklikler: dilDenklikleri.filter((/** @type {any} */ d) => d.dilSinaviId === s.id),
+        })),
       };
     },
 

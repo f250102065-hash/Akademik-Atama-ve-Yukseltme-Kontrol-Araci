@@ -96,5 +96,19 @@ export function kuralSetiJsonu(satirlar, { pasifleriDahilEt = false } = {}) {
       sartlar: r.sartlar,
       aciklama: r.aciklama,
     })),
+    dilSinavlari: sirala(satirlar.dilSinavlari ?? []).map((s) => ({
+      kod: s.kod,
+      ad: s.ad,
+      dil: s.dil ?? null,
+      giris: s.giris,
+      ustPuan: sayi(s.ustPuan),
+      gecerlilikYil: s.gecerlilikYil,
+      denklikler: sirala(s.denklikler ?? []).map((d) => ({
+        kod: d.kod,
+        etiket: d.etiket,
+        altSinir: sayi(d.altSinir),
+        puan: Number(d.puan),
+      })),
+    })),
   };
 }

@@ -192,3 +192,21 @@ export const kayitYaz = (kayit) => localStorage.setItem(KAYIT_ANAHTARI, JSON.str
 
 /** Açık pencere (dialog[open]) ya da null. */
 export const acikPencere = () => document.querySelector('dialog[open]');
+
+/** Doçent ve Dr. öğretim üyesinde 2. adımın bütün beyan koşullarını sağlayan beyanlar (adım kilidini açar). */
+export const TAM_BEYANLAR = Object.freeze({
+  ARGE_PROJESI: true,
+  ARGE_KAYNAK: 'TUBITAK',
+  ARGE_PROJE_ADI: 'Örnek proje',
+  ARGE_ROL: 'yurutucu',
+  ARGE_EKIP: 'Aday (yürütücü)',
+  ARGE_BASLANGIC: '2024-01-01',
+  ARGE_DURUM: 'devam',
+  DERS_VEYA_TEZ: true,
+  DIL_SINAVI: 'YDS',
+  DIL_SINAV_TARIHI: '2026-04-05',
+  DIL_PUANI: 80,
+});
+
+/** `ornekler/` klasöründeki hesap dosyası. @param {string} ad uzantısız dosya adı */
+export const ornekKayit = (ad) => JSON.parse(readFileSync(`${kok}ornekler/${ad}.json`, 'utf8'));

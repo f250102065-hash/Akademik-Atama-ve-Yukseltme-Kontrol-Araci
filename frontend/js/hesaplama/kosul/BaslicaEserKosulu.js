@@ -26,6 +26,27 @@ export class BaslicaEserKosulu extends Kosul {
   }
 
   /**
+   * Başlıca eserlerin `enAzBiriSonra` unvan tarihine göre dökümü (unvanın alındığı gün "sonra" sayılır).
+   * @param {import('../modeller/PuanliFaaliyet.js').PuanliFaaliyet[]} eserler
+   * @param {import('../modeller/Aday.js').Aday|null} aday
+   */
+  tarihAnalizi(eserler, aday) {
+    const sinir = aday === null || this.enAzBiriSonra === null ? null : aday.sinirTarihi(this.enAzBiriSonra);
+    const gun = (/** @type {Date|null} */ t) => (t === null ? null : t.toISOString().slice(0, 10));
+    return {
+      sinir: this.enAzBiriSonra,
+      sinirTarihi: gun(sinir),
+      eserler: eserler.map((pf) => {
+        const { tarih } = pf.faaliyet;
+        let durum = 'once';
+        if (tarih === null) durum = 'tarihsiz';
+        else if (pf.faaliyet.sonrasindaMi(sinir, { ayniGunDahil: true })) durum = 'sonra';
+        return { id: pf.id, tarih: gun(tarih), durum };
+      }),
+    };
+  }
+
+  /**
    * @param {import('../modeller/Havuz.js').Havuz} havuz
    * @param {import('../modeller/Aday.js').Aday|null} aday
    */
@@ -91,7 +112,7 @@ export class BaslicaEserKosulu extends Kosul {
       if (this.enAzBiriSonra !== null) {
         const sinir = aday === null ? null : aday.sinirTarihi(this.enAzBiriSonra);
         const sonra = (/** @type {import('../modeller/PuanliFaaliyet.js').PuanliFaaliyet} */ pf) =>
-          pf.faaliyet.sonrasindaMi(sinir);
+          pf.faaliyet.sonrasindaMi(sinir, { ayniGunDahil: true });
         if (!secilenler.some(sonra) && secilenler.length > 0) {
           const yedek = sayilan.find((pf) => !secilenler.includes(pf) && sonra(pf));
           if (yedek !== undefined) secilenler = [...secilenler.slice(0, -1), yedek];
@@ -101,6 +122,8 @@ export class BaslicaEserKosulu extends Kosul {
         saglandi = saglandi && sonraSaglandi;
       }
     }
+
+    if (this.enAzBiriSonra !== null) detay.tarihAnalizi = this.tarihAnalizi(uygunlar, aday);
 
     const kullanilanlar = secilenler.map((pf) => pf.id);
     if (this.tuketir) havuz.kullan(kullanilanlar);
