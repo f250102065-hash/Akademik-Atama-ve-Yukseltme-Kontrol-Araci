@@ -465,6 +465,7 @@
     "aciklama": "Merkezi yabancı dil sınavından ya da YÖK’çe eşdeğerliği kabul edilen sınavdan alınan, başvuru tarihinde geçerli puan: en az 65, tamamen yabancı dille eğitim yapılan bölümde en az 85 (Madde 2.6)",
     "parametreler": {
       "beyanKodu": "DIL_PUANI",
+      "dilSinavi": true,
       "beklenen": {
         "min": 65,
         "alternatif": {
@@ -682,6 +683,7 @@
     "aciklama": "Merkezi yabancı dil sınavından ya da YÖK’çe eşdeğerliği kabul edilen sınavdan alınan, başvuru tarihinde geçerli puan: en az 65, tamamen yabancı dille eğitim yapılan bölümde en az 85 (Madde 2.6)",
     "parametreler": {
       "beyanKodu": "DIL_PUANI",
+      "dilSinavi": true,
       "beklenen": {
         "min": 65,
         "alternatif": {
@@ -917,6 +919,7 @@
     "aciklama": "Merkezi yabancı dil sınavından ya da YÖK’çe eşdeğerliği kabul edilen sınavdan alınan, başvuru tarihinde geçerli puan: en az 65, tamamen yabancı dille eğitim yapılan bölümde en az 85 (Madde 2.6)",
     "parametreler": {
       "beyanKodu": "DIL_PUANI",
+      "dilSinavi": true,
       "beklenen": {
         "min": 65,
         "alternatif": {
@@ -1159,6 +1162,7 @@
     "aciklama": "Merkezi yabancı dil sınavından ya da YÖK’çe eşdeğerliği kabul edilen sınavdan alınan, başvuru tarihinde geçerli puan: en az 65, tamamen yabancı dille eğitim yapılan bölümde en az 85 (Madde 2.6)",
     "parametreler": {
       "beyanKodu": "DIL_PUANI",
+      "dilSinavi": true,
       "beklenen": {
         "min": 65,
         "alternatif": {
@@ -1408,6 +1412,7 @@
     "aciklama": "Merkezi yabancı dil sınavından ya da YÖK’çe eşdeğerliği kabul edilen sınavdan alınan, başvuru tarihinde geçerli puan: en az 65, tamamen yabancı dille eğitim yapılan bölümde en az 85 (Madde 2.6)",
     "parametreler": {
       "beyanKodu": "DIL_PUANI",
+      "dilSinavi": true,
       "beklenen": {
         "min": 65,
         "alternatif": {
@@ -1708,6 +1713,7 @@
     "aciklama": "Merkezi yabancı dil sınavından ya da YÖK’çe eşdeğerliği kabul edilen sınavdan alınan, başvuru tarihinde geçerli puan: en az 65, tamamen yabancı dille eğitim yapılan bölümde en az 85 (Madde 2.6)",
     "parametreler": {
       "beyanKodu": "DIL_PUANI",
+      "dilSinavi": true,
       "beklenen": {
         "min": 65,
         "alternatif": {

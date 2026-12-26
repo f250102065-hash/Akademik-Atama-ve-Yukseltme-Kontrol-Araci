@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Ramazan Eren Tepe
 // Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
+import { dilSinaviMetni } from '../hesap/dilSinaviMetni.js';
 import { eksikTarihIpucu } from '../hesap/tarihIpuclari.js';
 import { el, ikon, kimlikUret, sayiMetni } from '../yardimcilar.js';
 import { kosulBasligi, kosulDurumu } from './kosulIlerleme.js';
@@ -15,6 +16,7 @@ import { kosulBasligi, kosulDurumu } from './kosulIlerleme.js';
 function ekSatirlar(sonuc, ad) {
   const detay = sonuc.detay ?? {};
   const satirlar = [];
+  if (detay.dilSinavi && sonuc.saglandi) satirlar.push(dilSinaviMetni(detay.dilSinavi));
   if (detay.esikCarpaniEksik) satirlar.push('Son atama yılı beyanı girilmemiş');
   if ('ana' in detay && 'ikame' in detay) {
     let satir = `Ana + ikame: ${sayiMetni(detay.ana)} + ${sayiMetni(detay.ikame)}`;
@@ -55,6 +57,7 @@ export function kosulKarti({ sonuc, faaliyetler, ic = false, kuralSetiVeri, aday
   };
   const ek = ekSatirlar(sonuc, ad);
   const tarihIpucu = eksikTarihIpucu(sonuc, kuralSetiVeri, aday);
+  const dilNedeni = sonuc.detay?.dilSinavi ? dilSinaviMetni(sonuc.detay.dilSinavi) : null;
   const altSonuclar = sonuc.altSonuclar ?? [];
   const kullanilanlar = sonuc.kullanilanlar ?? [];
   const detayVar = ek.length > 0 || altSonuclar.length > 0 || kullanilanlar.length > 0;
@@ -76,6 +79,7 @@ export function kosulKarti({ sonuc, faaliyetler, ic = false, kuralSetiVeri, aday
           el('p', { metin: sonuc.mesaj }),
           el('p', { sinif: 'kalin', metin: `Eksik: ${sayiMetni(sonuc.eksik)}` }),
           tarihIpucu && el('p', { metin: tarihIpucu }),
+          dilNedeni && el('p', { metin: dilNedeni }),
         ),
       ),
     );

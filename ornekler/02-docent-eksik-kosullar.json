@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "kuralSetiGuncellenme": "2026-12-16T09:00:00.000Z",
+  "kuralSetiGuncellenme": "2026-12-26T09:00:00.000Z",
   "aday": {
     "kadro": "DOCENT",
     "temelAlan": "MUH",
@@ -11,6 +11,8 @@
       "ARGE_PROJESI": false,
       "POSTDOK_AY": 3,
       "DERS_VEYA_TEZ": true,
+      "DIL_SINAVI": "E_YDS",
+      "DIL_SINAV_TARIHI": "2025-09-13",
       "DIL_PUANI": 55
     }
   },

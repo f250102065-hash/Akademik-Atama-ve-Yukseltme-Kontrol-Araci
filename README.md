@@ -27,6 +27,7 @@ Kullanıcı kadrosunu (Dr. Öğretim Üyesi, Doçent, Profesör) ve temel alanı
 - Koşul kartları: her koşul için gerekli / mevcut / eksik değer, ilerleme çubuğu, sayılan faaliyetler ve eksik tarih ipuçları; alt koşullu (birinden biri, ikameli) maddeler iç içe gösterilir.
 - Sonuç raporu: kategori dökümü, tavana takılan ve hesaba katılmayan faaliyetler, yazdırma / PDF için ayrı baskı stili (yazar atfı baskıda korunur).
 - JSON indir / yükle; kural seti sürümü değiştiyse eski kayıtta uyarı, kural setinde artık olmayan kodlar için bilgi.
+- Yabancı dil sınavı (Madde 2.6): KPDS, ÜDS, YDS, e-YDS ya da eşdeğer kabul edilen 15 sınavdan biri seçilir. Puan ÖSYM Eşdeğerlikler Dokümanı'na (11.03.2025) göre çevrilir; sonuç sınav tarihinden itibaren 5 yıl geçerlidir, süresi dolan puan sayılmaz.
 - Beyana dayalı kurallar:
   - aynı eserin farklı faaliyetlerde ikinci kez girilmesi (eser kimliği beyanı) tek sayılır,
   - bir esere aynı yayından gelen atıflar (atıf yapan yayın beyanı) tek atıf sayılır,

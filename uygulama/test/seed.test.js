@@ -576,7 +576,7 @@ const A_G_KLM = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'K', 'L', 'M'];
 const KLM = ['K', 'L', 'M'];
 const B_F = ['B', 'C', 'D', 'E', 'F'];
 /** Madde 2.6: en az 65, tamamen yabancı dille eğitim yapılan bölümde 85. */
-const DIL = { beyanKodu: 'DIL_PUANI', beklenen: { min: 65, alternatif: { beyanKodu: 'YABANCI_DIL_BOLUM', esit: true, min: 85 } } };
+const DIL = { beyanKodu: 'DIL_PUANI', dilSinavi: true, beklenen: { min: 65, alternatif: { beyanKodu: 'YABANCI_DIL_BOLUM', esit: true, min: 85 } } };
 /** @param {string} beyanKodu */
 const onay = (beyanKodu) => ({ beyanKodu, beklenen: { esit: true } });
 
@@ -836,7 +836,7 @@ describe('kosullar.json', () => {
     const hamlar = hamKosullar(kadro, alan);
     expect(hamlar.length).toBeGreaterThan(0);
     expect(ks.kosullar(kadro, alan).map((k) => k.constructor.name)).toEqual(
-      hamlar.map((k) => KOSUL_TIPLERI[/** @type {keyof typeof KOSUL_TIPLERI} */ (k.tip)]),
+      hamlar.map((k) => (k.parametreler.dilSinavi ? 'DilSinaviKosulu' : KOSUL_TIPLERI[/** @type {keyof typeof KOSUL_TIPLERI} */ (k.tip)])),
     );
     const rapor = new HesaplamaMotoru(ks).calistir([], {
       kadro, temelAlan: alan, doktoraTarihi: '2018-06-01', docentlikTarihi: '2022-06-01', basvuruTarihi: '2027-05-01',
@@ -860,7 +860,7 @@ describe('kosullar.json', () => {
       ['11f', 'BeyanKosulu', false],
       ['11g', 'MinPuanKosulu', false],
       ['11h', 'MinPuanKosulu', false],
-      ['11i', 'BeyanKosulu', false],
+      ['11i', 'DilSinaviKosulu', false],
     ]);
     expect(hamKosullar('DOCENT', 'MUH').map((k) => k.sira)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(nesneler[0].altKosullar.map((/** @type {any} */ a) => [a.maddeNo, a.beyanKodu, a.tuketir])).toEqual([
@@ -902,7 +902,7 @@ describe('kosullar.json', () => {
     ];
     const aday = {
       kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2018-06-01', basvuruTarihi: '2027-05-01',
-      beyanlar: { POSTDOK_AY: 6, DERS_VEYA_TEZ: true, DIL_PUANI: 70 },
+      beyanlar: { POSTDOK_AY: 6, DERS_VEYA_TEZ: true, DIL_SINAVI: 'YDS', DIL_SINAV_TARIHI: '2025-04-06', DIL_PUANI: 70 },
     };
     const rapor = motor.calistir(faaliyetler, aday);
     expect(rapor.uyarilar).toEqual([]);
@@ -1103,5 +1103,47 @@ describe('baslica-eser.json', () => {
           .sort((a, b) => a.secenekNo - b.secenekNo).map((r) => r.faaliyetKodlari),
       );
     }
+  });
+});
+
+describe('dil-sinavlari.json (ÖSYM Eşdeğerlikler Dokümanı, 11.03.2025)', () => {
+  /** @type {any[]} */
+  const sinavlar = seedOku('dil-sinavlari.json');
+  /** @param {string} kod */
+  const tablo = (kod) => sinavlar.find((s) => s.kod === kod).denklikler.map((/** @type {any} */ d) => [d.etiket, d.puan]);
+
+  test('4 ÖSYM sınavı ve 15 eşdeğer sınav vardır; hepsi 5 yıl geçerlidir', () => {
+    expect(sinavlar.filter((s) => s.dil === null).map((s) => s.ad)).toEqual(['YDS', 'e-YDS', 'KPDS', 'ÜDS']);
+    expect(sinavlar.filter((s) => s.dil !== null).map((s) => [s.kod, s.denklikler.length])).toEqual([
+      ['CAMBRIDGE_C2', 3], ['CAMBRIDGE_C1', 3], ['LINGUASKILL', 14], ['TOEFL_IBT', 13], ['PTE_ACADEMIC', 13],
+      ['OXFORD_ADVANCED', 13], ['OXFORD', 12], ['TESTDAF', 3], ['DSD_II', 2], ['TELC', 12], ['GOETHE', 12],
+      ['DELF_DALF', 3], ['CELI', 3], ['DELE', 3], ['TORFL', 12],
+    ]);
+    expect(sinavlar.every((s) => s.gecerlilikYil === 5)).toBe(true);
+  });
+
+  test('her sınavda kodlar benzersiz, karşılıklar 40-100 arasında; puanlı sınavda alt sınırla birlikte azalır', () => {
+    for (const s of sinavlar) {
+      expect(new Set(s.denklikler.map((/** @type {any} */ d) => d.kod)).size, s.kod).toBe(s.denklikler.length);
+      s.denklikler.forEach((/** @type {any} */ d, /** @type {number} */ i) => {
+        expect(d.puan, `${s.kod} ${d.kod}`).toBeGreaterThanOrEqual(40);
+        expect(d.puan, `${s.kod} ${d.kod}`).toBeLessThanOrEqual(100);
+        if (s.giris === 'DUZEY') expect(d.altSinir).toBeNull();
+        else if (i > 0) {
+          expect(d.altSinir, `${s.kod} ${d.kod}`).toBeLessThan(s.denklikler[i - 1].altSinir);
+          expect(d.puan, `${s.kod} ${d.kod}`).toBeLessThan(s.denklikler[i - 1].puan);
+        }
+      });
+    }
+  });
+
+  test('belgedeki tablolardan seçme satırlar', () => {
+    expect(tablo('TOEFL_IBT')).toEqual([
+      ['120', 100], ['114', 95], ['108', 90], ['102', 85], ['96', 80], ['90', 75], ['84', 70], ['78', 65], ['72', 60], ['66', 55], ['60', 50], ['54', 45], ['48', 40],
+    ]);
+    expect(tablo('PTE_ACADEMIC').slice(5, 9)).toEqual([['75', 75], ['71', 70], ['67', 65], ['55', 60]]);
+    expect(tablo('LINGUASKILL').slice(9)).toEqual([['167-173', 73], ['160-166', 70], ['153-159', 67], ['146-152', 63], ['140-145', 61]]);
+    expect(tablo('TELC').slice(4, 8)).toEqual([['C1 · Sehr Gut', 80], ['C1 · Gut', 75], ['C1 · Befriedigend', 70], ['C1 · Ausreichend', 65]]);
+    expect(tablo('TORFL').slice(0, 4)).toEqual([['Level 4 · 93-100', 100], ['Level 4 · 84-92', 95], ['Level 4 · 75-83', 90], ['Level 4 · 66-74', 85]]);
   });
 });

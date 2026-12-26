@@ -337,6 +337,10 @@
   padding-top: var(--a-2);
 }
 
+.dil-sinavi__durum[data-durum='gecerli'] {
+  color: var(--basari-metin, inherit);
+}
+
 .puan-onizleme {
   margin: 0;
 }

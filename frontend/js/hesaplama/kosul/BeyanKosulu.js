@@ -24,20 +24,30 @@ export class BeyanKosulu extends Kosul {
   }
 
   /**
+   * Sayısal alt sınır: `alternatif` beyanı tutuyorsa onun `min` değeri.
+   * @protected
+   * @param {import('../modeller/Aday.js').Aday|null} aday
+   * @returns {number}
+   */
+  gerekliPuan(aday) {
+    const { min = 0, alternatif } = this.beklenen;
+    const alternatifGecerli = alternatif !== undefined && aday !== null
+      && aday.beyan(alternatif.beyanKodu) === alternatif.esit;
+    return alternatifGecerli ? alternatif.min : min;
+  }
+
+  /**
    * @param {import('../modeller/Havuz.js').Havuz} havuz
    * @param {import('../modeller/Aday.js').Aday|null} aday
    */
   degerlendir(havuz, aday) {
     const deger = aday === null ? undefined : aday.beyan(this.beyanKodu);
-    const { min, esit, alternatif } = this.beklenen;
+    const { min, esit } = this.beklenen;
     const detay = { beyanKodu: this.beyanKodu, deger };
 
     if (min !== undefined) {
-      const alternatifGecerli = alternatif !== undefined && aday !== null
-        && aday.beyan(alternatif.beyanKodu) === alternatif.esit;
-      const gerekli = alternatifGecerli ? alternatif.min : min;
       const sayi = Number(deger);
-      return this.sonuc(gerekli, Number.isFinite(sayi) ? sayi : 0, [], { detay });
+      return this.sonuc(this.gerekliPuan(aday), Number.isFinite(sayi) ? sayi : 0, [], { detay });
     }
     return this.sonuc(1, deger !== undefined && deger === esit ? 1 : 0, [], { detay });
   }

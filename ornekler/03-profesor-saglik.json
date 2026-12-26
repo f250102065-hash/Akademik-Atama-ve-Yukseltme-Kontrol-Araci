@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "kuralSetiGuncellenme": "2026-12-16T09:00:00.000Z",
+  "kuralSetiGuncellenme": "2026-12-26T09:00:00.000Z",
   "aday": {
     "kadro": "PROFESOR",
     "temelAlan": "MIM_SOS_SAG",
@@ -11,7 +11,9 @@
       "ARGE_PROJESI": true,
       "LISANSUSTU_PROGRAMI_VAR": true,
       "LISANSUSTU_TEZ_YONETIMI": true,
-      "DIL_PUANI": 82,
+      "DIL_SINAVI": "TOEFL_IBT",
+      "DIL_SINAV_TARIHI": "2025-05-17",
+      "DIL_PUANI": 100,
       "DOCENTLIK_SONRASI_CALISMA_YIL": 9
     }
   },

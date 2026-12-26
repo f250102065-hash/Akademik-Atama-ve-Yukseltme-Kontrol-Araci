@@ -1,0 +1,933 @@
+[
+  {
+    "kod": "YDS",
+    "ad": "YDS",
+    "dil": null,
+    "giris": "PUAN",
+    "ustPuan": 100,
+    "gecerlilikYil": 5,
+    "sira": 1,
+    "denklikler": []
+  },
+  {
+    "kod": "E_YDS",
+    "ad": "e-YDS",
+    "dil": null,
+    "giris": "PUAN",
+    "ustPuan": 100,
+    "gecerlilikYil": 5,
+    "sira": 2,
+    "denklikler": []
+  },
+  {
+    "kod": "KPDS",
+    "ad": "KPDS",
+    "dil": null,
+    "giris": "PUAN",
+    "ustPuan": 100,
+    "gecerlilikYil": 5,
+    "sira": 3,
+    "denklikler": []
+  },
+  {
+    "kod": "UDS",
+    "ad": "ÜDS",
+    "dil": null,
+    "giris": "PUAN",
+    "ustPuan": 100,
+    "gecerlilikYil": 5,
+    "sira": 4,
+    "denklikler": []
+  },
+  {
+    "kod": "CAMBRIDGE_C2",
+    "ad": "Cambridge C2 Proficiency",
+    "dil": "İngilizce",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 5,
+    "denklikler": [
+      {
+        "kod": "A",
+        "etiket": "A",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "B",
+        "etiket": "B",
+        "altSinir": null,
+        "puan": 90
+      },
+      {
+        "kod": "C",
+        "etiket": "C",
+        "altSinir": null,
+        "puan": 80
+      }
+    ]
+  },
+  {
+    "kod": "CAMBRIDGE_C1",
+    "ad": "Cambridge C1 Advanced",
+    "dil": "İngilizce",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 6,
+    "denklikler": [
+      {
+        "kod": "A",
+        "etiket": "A",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "B",
+        "etiket": "B",
+        "altSinir": null,
+        "puan": 70
+      },
+      {
+        "kod": "C",
+        "etiket": "C",
+        "altSinir": null,
+        "puan": 60
+      }
+    ]
+  },
+  {
+    "kod": "LINGUASKILL",
+    "ad": "Cambridge Linguaskill General",
+    "dil": "İngilizce",
+    "giris": "PUAN",
+    "ustPuan": 230,
+    "gecerlilikYil": 5,
+    "sira": 7,
+    "denklikler": [
+      {
+        "kod": "229",
+        "etiket": "229-230",
+        "altSinir": 229,
+        "puan": 100
+      },
+      {
+        "kod": "222",
+        "etiket": "222-228",
+        "altSinir": 222,
+        "puan": 97
+      },
+      {
+        "kod": "215",
+        "etiket": "215-221",
+        "altSinir": 215,
+        "puan": 93
+      },
+      {
+        "kod": "208",
+        "etiket": "208-214",
+        "altSinir": 208,
+        "puan": 90
+      },
+      {
+        "kod": "201",
+        "etiket": "201-207",
+        "altSinir": 201,
+        "puan": 87
+      },
+      {
+        "kod": "194",
+        "etiket": "194-200",
+        "altSinir": 194,
+        "puan": 84
+      },
+      {
+        "kod": "187",
+        "etiket": "187-193",
+        "altSinir": 187,
+        "puan": 81
+      },
+      {
+        "kod": "181",
+        "etiket": "181-186",
+        "altSinir": 181,
+        "puan": 79
+      },
+      {
+        "kod": "174",
+        "etiket": "174-180",
+        "altSinir": 174,
+        "puan": 76
+      },
+      {
+        "kod": "167",
+        "etiket": "167-173",
+        "altSinir": 167,
+        "puan": 73
+      },
+      {
+        "kod": "160",
+        "etiket": "160-166",
+        "altSinir": 160,
+        "puan": 70
+      },
+      {
+        "kod": "153",
+        "etiket": "153-159",
+        "altSinir": 153,
+        "puan": 67
+      },
+      {
+        "kod": "146",
+        "etiket": "146-152",
+        "altSinir": 146,
+        "puan": 63
+      },
+      {
+        "kod": "140",
+        "etiket": "140-145",
+        "altSinir": 140,
+        "puan": 61
+      }
+    ]
+  },
+  {
+    "kod": "TOEFL_IBT",
+    "ad": "TOEFL iBT",
+    "dil": "İngilizce",
+    "giris": "PUAN",
+    "ustPuan": 120,
+    "gecerlilikYil": 5,
+    "sira": 8,
+    "denklikler": [
+      {
+        "kod": "120",
+        "etiket": "120",
+        "altSinir": 120,
+        "puan": 100
+      },
+      {
+        "kod": "114",
+        "etiket": "114",
+        "altSinir": 114,
+        "puan": 95
+      },
+      {
+        "kod": "108",
+        "etiket": "108",
+        "altSinir": 108,
+        "puan": 90
+      },
+      {
+        "kod": "102",
+        "etiket": "102",
+        "altSinir": 102,
+        "puan": 85
+      },
+      {
+        "kod": "96",
+        "etiket": "96",
+        "altSinir": 96,
+        "puan": 80
+      },
+      {
+        "kod": "90",
+        "etiket": "90",
+        "altSinir": 90,
+        "puan": 75
+      },
+      {
+        "kod": "84",
+        "etiket": "84",
+        "altSinir": 84,
+        "puan": 70
+      },
+      {
+        "kod": "78",
+        "etiket": "78",
+        "altSinir": 78,
+        "puan": 65
+      },
+      {
+        "kod": "72",
+        "etiket": "72",
+        "altSinir": 72,
+        "puan": 60
+      },
+      {
+        "kod": "66",
+        "etiket": "66",
+        "altSinir": 66,
+        "puan": 55
+      },
+      {
+        "kod": "60",
+        "etiket": "60",
+        "altSinir": 60,
+        "puan": 50
+      },
+      {
+        "kod": "54",
+        "etiket": "54",
+        "altSinir": 54,
+        "puan": 45
+      },
+      {
+        "kod": "48",
+        "etiket": "48",
+        "altSinir": 48,
+        "puan": 40
+      }
+    ]
+  },
+  {
+    "kod": "PTE_ACADEMIC",
+    "ad": "PTE Academic",
+    "dil": "İngilizce",
+    "giris": "PUAN",
+    "ustPuan": 90,
+    "gecerlilikYil": 5,
+    "sira": 9,
+    "denklikler": [
+      {
+        "kod": "90",
+        "etiket": "90",
+        "altSinir": 90,
+        "puan": 100
+      },
+      {
+        "kod": "87",
+        "etiket": "87",
+        "altSinir": 87,
+        "puan": 95
+      },
+      {
+        "kod": "84",
+        "etiket": "84",
+        "altSinir": 84,
+        "puan": 90
+      },
+      {
+        "kod": "81",
+        "etiket": "81",
+        "altSinir": 81,
+        "puan": 85
+      },
+      {
+        "kod": "78",
+        "etiket": "78",
+        "altSinir": 78,
+        "puan": 80
+      },
+      {
+        "kod": "75",
+        "etiket": "75",
+        "altSinir": 75,
+        "puan": 75
+      },
+      {
+        "kod": "71",
+        "etiket": "71",
+        "altSinir": 71,
+        "puan": 70
+      },
+      {
+        "kod": "67",
+        "etiket": "67",
+        "altSinir": 67,
+        "puan": 65
+      },
+      {
+        "kod": "55",
+        "etiket": "55",
+        "altSinir": 55,
+        "puan": 60
+      },
+      {
+        "kod": "50",
+        "etiket": "50",
+        "altSinir": 50,
+        "puan": 55
+      },
+      {
+        "kod": "45",
+        "etiket": "45",
+        "altSinir": 45,
+        "puan": 50
+      },
+      {
+        "kod": "38",
+        "etiket": "38",
+        "altSinir": 38,
+        "puan": 45
+      },
+      {
+        "kod": "30",
+        "etiket": "30",
+        "altSinir": 30,
+        "puan": 40
+      }
+    ]
+  },
+  {
+    "kod": "OXFORD_ADVANCED",
+    "ad": "Oxford Test of English Advanced",
+    "dil": "İngilizce",
+    "giris": "PUAN",
+    "ustPuan": 170,
+    "gecerlilikYil": 5,
+    "sira": 10,
+    "denklikler": [
+      {
+        "kod": "169",
+        "etiket": "169-170",
+        "altSinir": 169,
+        "puan": 100
+      },
+      {
+        "kod": "166",
+        "etiket": "166-168",
+        "altSinir": 166,
+        "puan": 97
+      },
+      {
+        "kod": "161",
+        "etiket": "161-165",
+        "altSinir": 161,
+        "puan": 94
+      },
+      {
+        "kod": "156",
+        "etiket": "156-160",
+        "altSinir": 156,
+        "puan": 91
+      },
+      {
+        "kod": "151",
+        "etiket": "151-155",
+        "altSinir": 151,
+        "puan": 88
+      },
+      {
+        "kod": "146",
+        "etiket": "146-150",
+        "altSinir": 146,
+        "puan": 85
+      },
+      {
+        "kod": "141",
+        "etiket": "141-145",
+        "altSinir": 141,
+        "puan": 82
+      },
+      {
+        "kod": "136",
+        "etiket": "136-140",
+        "altSinir": 136,
+        "puan": 79
+      },
+      {
+        "kod": "131",
+        "etiket": "131-135",
+        "altSinir": 131,
+        "puan": 76
+      },
+      {
+        "kod": "126",
+        "etiket": "126-130",
+        "altSinir": 126,
+        "puan": 73
+      },
+      {
+        "kod": "121",
+        "etiket": "121-125",
+        "altSinir": 121,
+        "puan": 70
+      },
+      {
+        "kod": "116",
+        "etiket": "116-120",
+        "altSinir": 116,
+        "puan": 67
+      },
+      {
+        "kod": "111",
+        "etiket": "111-115",
+        "altSinir": 111,
+        "puan": 64
+      }
+    ]
+  },
+  {
+    "kod": "OXFORD",
+    "ad": "Oxford Test of English",
+    "dil": "İngilizce",
+    "giris": "PUAN",
+    "ustPuan": 140,
+    "gecerlilikYil": 5,
+    "sira": 11,
+    "denklikler": [
+      {
+        "kod": "136",
+        "etiket": "136-140",
+        "altSinir": 136,
+        "puan": 79
+      },
+      {
+        "kod": "131",
+        "etiket": "131-135",
+        "altSinir": 131,
+        "puan": 76
+      },
+      {
+        "kod": "126",
+        "etiket": "126-130",
+        "altSinir": 126,
+        "puan": 73
+      },
+      {
+        "kod": "121",
+        "etiket": "121-125",
+        "altSinir": 121,
+        "puan": 70
+      },
+      {
+        "kod": "116",
+        "etiket": "116-120",
+        "altSinir": 116,
+        "puan": 67
+      },
+      {
+        "kod": "111",
+        "etiket": "111-115",
+        "altSinir": 111,
+        "puan": 64
+      },
+      {
+        "kod": "106",
+        "etiket": "106-110",
+        "altSinir": 106,
+        "puan": 61
+      },
+      {
+        "kod": "101",
+        "etiket": "101-105",
+        "altSinir": 101,
+        "puan": 58
+      },
+      {
+        "kod": "96",
+        "etiket": "96-100",
+        "altSinir": 96,
+        "puan": 55
+      },
+      {
+        "kod": "91",
+        "etiket": "91-95",
+        "altSinir": 91,
+        "puan": 52
+      },
+      {
+        "kod": "86",
+        "etiket": "86-90",
+        "altSinir": 86,
+        "puan": 49
+      },
+      {
+        "kod": "81",
+        "etiket": "81-85",
+        "altSinir": 81,
+        "puan": 46
+      }
+    ]
+  },
+  {
+    "kod": "TESTDAF",
+    "ad": "TestDaF",
+    "dil": "Almanca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 12,
+    "denklikler": [
+      {
+        "kod": "TDN_5",
+        "etiket": "TDN 5",
+        "altSinir": null,
+        "puan": 85
+      },
+      {
+        "kod": "TDN_4",
+        "etiket": "TDN 4",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "TDN_3",
+        "etiket": "TDN 3",
+        "altSinir": null,
+        "puan": 75
+      }
+    ]
+  },
+  {
+    "kod": "DSD_II",
+    "ad": "DSD II (Deutsches Sprachdiplom Stufe II)",
+    "dil": "Almanca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 13,
+    "denklikler": [
+      {
+        "kod": "C1",
+        "etiket": "C1",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "B2",
+        "etiket": "B2",
+        "altSinir": null,
+        "puan": 60
+      }
+    ]
+  },
+  {
+    "kod": "TELC",
+    "ad": "TELC Deutsch",
+    "dil": "Almanca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 14,
+    "denklikler": [
+      {
+        "kod": "C2_SEHR_GUT",
+        "etiket": "C2 · Sehr Gut",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "C2_GUT",
+        "etiket": "C2 · Gut",
+        "altSinir": null,
+        "puan": 95
+      },
+      {
+        "kod": "C2_BEFRIEDIGEND",
+        "etiket": "C2 · Befriedigend",
+        "altSinir": null,
+        "puan": 90
+      },
+      {
+        "kod": "C2_AUSREICHEND",
+        "etiket": "C2 · Ausreichend",
+        "altSinir": null,
+        "puan": 85
+      },
+      {
+        "kod": "C1_SEHR_GUT",
+        "etiket": "C1 · Sehr Gut",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "C1_GUT",
+        "etiket": "C1 · Gut",
+        "altSinir": null,
+        "puan": 75
+      },
+      {
+        "kod": "C1_BEFRIEDIGEND",
+        "etiket": "C1 · Befriedigend",
+        "altSinir": null,
+        "puan": 70
+      },
+      {
+        "kod": "C1_AUSREICHEND",
+        "etiket": "C1 · Ausreichend",
+        "altSinir": null,
+        "puan": 65
+      },
+      {
+        "kod": "B2_SEHR_GUT",
+        "etiket": "B2 · Sehr Gut",
+        "altSinir": null,
+        "puan": 60
+      },
+      {
+        "kod": "B2_GUT",
+        "etiket": "B2 · Gut",
+        "altSinir": null,
+        "puan": 55
+      },
+      {
+        "kod": "B2_BEFRIEDIGEND",
+        "etiket": "B2 · Befriedigend",
+        "altSinir": null,
+        "puan": 50
+      },
+      {
+        "kod": "B2_AUSREICHEND",
+        "etiket": "B2 · Ausreichend",
+        "altSinir": null,
+        "puan": 45
+      }
+    ]
+  },
+  {
+    "kod": "GOETHE",
+    "ad": "Goethe Institut (Goethe-Zertifikat)",
+    "dil": "Almanca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 15,
+    "denklikler": [
+      {
+        "kod": "C2_SEHR_GUT",
+        "etiket": "C2 · Sehr Gut (90-100)",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "C2_GUT",
+        "etiket": "C2 · Gut (80-89)",
+        "altSinir": null,
+        "puan": 95
+      },
+      {
+        "kod": "C2_BEFRIEDIGEND",
+        "etiket": "C2 · Befriedigend (70-79)",
+        "altSinir": null,
+        "puan": 90
+      },
+      {
+        "kod": "C2_AUSREICHEND",
+        "etiket": "C2 · Ausreichend (60-69)",
+        "altSinir": null,
+        "puan": 85
+      },
+      {
+        "kod": "C1_SEHR_GUT",
+        "etiket": "C1 · Sehr Gut (90-100)",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "C1_GUT",
+        "etiket": "C1 · Gut (80-89)",
+        "altSinir": null,
+        "puan": 75
+      },
+      {
+        "kod": "C1_BEFRIEDIGEND",
+        "etiket": "C1 · Befriedigend (70-79)",
+        "altSinir": null,
+        "puan": 70
+      },
+      {
+        "kod": "C1_AUSREICHEND",
+        "etiket": "C1 · Ausreichend (60-69)",
+        "altSinir": null,
+        "puan": 65
+      },
+      {
+        "kod": "B2_SEHR_GUT",
+        "etiket": "B2 · Sehr Gut (90-100)",
+        "altSinir": null,
+        "puan": 60
+      },
+      {
+        "kod": "B2_GUT",
+        "etiket": "B2 · Gut (80-89)",
+        "altSinir": null,
+        "puan": 55
+      },
+      {
+        "kod": "B2_BEFRIEDIGEND",
+        "etiket": "B2 · Befriedigend (70-79)",
+        "altSinir": null,
+        "puan": 50
+      },
+      {
+        "kod": "B2_AUSREICHEND",
+        "etiket": "B2 · Ausreichend (60-69)",
+        "altSinir": null,
+        "puan": 45
+      }
+    ]
+  },
+  {
+    "kod": "DELF_DALF",
+    "ad": "DELF & DALF",
+    "dil": "Fransızca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 16,
+    "denklikler": [
+      {
+        "kod": "DALF_C2",
+        "etiket": "DALF C2",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "DALF_C1",
+        "etiket": "DALF C1",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "DELF_B2",
+        "etiket": "DELF B2",
+        "altSinir": null,
+        "puan": 60
+      }
+    ]
+  },
+  {
+    "kod": "CELI",
+    "ad": "CELI",
+    "dil": "İtalyanca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 17,
+    "denklikler": [
+      {
+        "kod": "CELI_5",
+        "etiket": "CELI 5",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "CELI_4",
+        "etiket": "CELI 4",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "CELI_3",
+        "etiket": "CELI 3",
+        "altSinir": null,
+        "puan": 60
+      }
+    ]
+  },
+  {
+    "kod": "DELE",
+    "ad": "DELE",
+    "dil": "İspanyolca",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 18,
+    "denklikler": [
+      {
+        "kod": "C2",
+        "etiket": "Nivel C2",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "C1",
+        "etiket": "Nivel C1",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "B2",
+        "etiket": "Nivel B2",
+        "altSinir": null,
+        "puan": 60
+      }
+    ]
+  },
+  {
+    "kod": "TORFL",
+    "ad": "TORFL",
+    "dil": "Rusça",
+    "giris": "DUZEY",
+    "ustPuan": null,
+    "gecerlilikYil": 5,
+    "sira": 19,
+    "denklikler": [
+      {
+        "kod": "L4_93",
+        "etiket": "Level 4 · 93-100",
+        "altSinir": null,
+        "puan": 100
+      },
+      {
+        "kod": "L4_84",
+        "etiket": "Level 4 · 84-92",
+        "altSinir": null,
+        "puan": 95
+      },
+      {
+        "kod": "L4_75",
+        "etiket": "Level 4 · 75-83",
+        "altSinir": null,
+        "puan": 90
+      },
+      {
+        "kod": "L4_66",
+        "etiket": "Level 4 · 66-74",
+        "altSinir": null,
+        "puan": 85
+      },
+      {
+        "kod": "L3_93",
+        "etiket": "Level 3 · 93-100",
+        "altSinir": null,
+        "puan": 80
+      },
+      {
+        "kod": "L3_84",
+        "etiket": "Level 3 · 84-92",
+        "altSinir": null,
+        "puan": 75
+      },
+      {
+        "kod": "L3_75",
+        "etiket": "Level 3 · 75-83",
+        "altSinir": null,
+        "puan": 70
+      },
+      {
+        "kod": "L3_66",
+        "etiket": "Level 3 · 66-74",
+        "altSinir": null,
+        "puan": 65
+      },
+      {
+        "kod": "L2_93",
+        "etiket": "Level 2 · 93-100",
+        "altSinir": null,
+        "puan": 60
+      },
+      {
+        "kod": "L2_84",
+        "etiket": "Level 2 · 84-92",
+        "altSinir": null,
+        "puan": 55
+      },
+      {
+        "kod": "L2_75",
+        "etiket": "Level 2 · 75-83",
+        "altSinir": null,
+        "puan": 50
+      },
+      {
+        "kod": "L2_66",
+        "etiket": "Level 2 · 66-74",
+        "altSinir": null,
+        "puan": 45
+      }
+    ]
+  }
+]

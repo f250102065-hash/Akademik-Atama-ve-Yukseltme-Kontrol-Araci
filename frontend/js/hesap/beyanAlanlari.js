@@ -8,7 +8,7 @@ import { beyanBilgisi } from './etiketler.js';
 /**
  * @typedef {{ id: number, maddeNo: string, aciklama: string }} BeyanGrubu
  * @typedef {{
- *   kod: string, etiket: string, aciklama: string, tip: 'sayi'|'onay', birim?: string, yardim?: string,
+ *   kod: string, etiket: string, aciklama: string, tip: 'sayi'|'onay'|'dilSinavi', birim?: string, yardim?: string,
  *   secenek?: string, enAz?: number, grup?: BeyanGrubu,
  * }} BeyanAlani
  */
@@ -20,7 +20,7 @@ import { beyanBilgisi } from './etiketler.js';
  *
  * `etiket` kısa etikettir (sözlükte yoksa koşul açıklaması), `aciklama` tam koşul metnidir; `birim` ve `yardim` sözlükten gelir.
  * Tür `beklenen`'den çıkar: `min` varsa sayı (`enAz` eşiğiyle), `esit` varsa onay; `alternatif.beyanKodu` ayrıca
- * onay alanıdır. Biri yeterli olan (BIRINDEN_BIRI) koşulun beyanları `grup` taşır; formda tek seçim olarak sorulur.
+ * onay alanıdır. `dilSinavi` işaretli koşul (Madde 2.6) sınav türü, tarihi ve sonucuyla sorulur. Biri yeterli olan (BIRINDEN_BIRI) koşulun beyanları `grup` taşır; formda tek seçim olarak sorulur.
  * @param {{ kosullar: any[] }} kuralSetiVeri
  * @param {string} kadro
  * @param {string} temelAlan
@@ -29,7 +29,7 @@ import { beyanBilgisi } from './etiketler.js';
 export function beyanAlanlari(kuralSetiVeri, kadro, temelAlan) {
   /** @type {Map<string, BeyanAlani>} */
   const alanlar = new Map();
-  /** @param {string} kod @param {string} aciklama @param {'sayi'|'onay'} tip @param {string} [yardim] sözlükteki yardım metnini geçersiz kılar @param {Partial<BeyanAlani>} [ek] */
+  /** @param {string} kod @param {string} aciklama @param {BeyanAlani['tip']} tip @param {string} [yardim] sözlükteki yardım metnini geçersiz kılar @param {Partial<BeyanAlani>} [ek] */
   const ekle = (kod, aciklama, tip, yardim, ek = {}) => {
     if (alanlar.has(kod)) return;
     const bilgi = beyanBilgisi(kod);
@@ -56,7 +56,7 @@ export function beyanAlanlari(kuralSetiVeri, kadro, temelAlan) {
     const p = k.parametreler ?? {};
     if (k.tip === 'BEYAN' && p.beyanKodu) {
       const beklenen = p.beklenen ?? {};
-      const tip = beklenen.min !== undefined ? 'sayi' : 'onay';
+      const tip = p.dilSinavi === true ? 'dilSinavi' : beklenen.min !== undefined ? 'sayi' : 'onay';
       ekle(p.beyanKodu, k.aciklama, tip, undefined, {
         ...(tip === 'sayi' ? { enAz: beklenen.min } : {}),
         ...grupBul(k),

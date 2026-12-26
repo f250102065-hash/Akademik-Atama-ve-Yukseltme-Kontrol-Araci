@@ -9,6 +9,8 @@
     "sonAtamaTarihi": "",
     "beyanlar": {
       "DERS_VEYA_TEZ": true,
+      "DIL_SINAVI": "YDS",
+      "DIL_SINAV_TARIHI": "2024-04-07",
       "DIL_PUANI": 70
     }
   },

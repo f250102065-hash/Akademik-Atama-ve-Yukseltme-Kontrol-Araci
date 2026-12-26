@@ -3,37 +3,13 @@
 // Copyright (C) 2026 Ramazan Eren Tepe
 // Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
 import { ipucuDugmesi } from '../../bilesenler/ipucu.js';
+import { tarihAlani } from '../../bilesenler/tarihAlani.js';
 import { beyanAlanlari, seciliBeyan } from '../../hesap/beyanAlanlari.js';
 import { el, kimlikUret, yerlestir } from '../../yardimcilar.js';
+import { dilSinaviAlani } from './dilSinavi.js';
 
 /**
- * @param {{ etiketMetni: string, deger: string, zorunlu?: boolean, yardim?: string, onDegis: (deger: string) => void }} p
- */
-function tarihAlani({ etiketMetni, deger, zorunlu = false, yardim, onDegis }) {
-  const kimlik = kimlikUret('tarih');
-  const girdi = /** @type {HTMLInputElement} */ (
-    el('input', {
-      id: kimlik,
-      type: 'date',
-      sinif: 'alan__girdi',
-      required: zorunlu,
-      'aria-describedby': yardim ? `${kimlik}-yardim` : undefined,
-      value: deger ?? '',
-    })
-  );
-  girdi.addEventListener('input', () => onDegis(girdi.value));
-  girdi.addEventListener('change', () => onDegis(girdi.value));
-  return el(
-    'div',
-    { sinif: 'alan' },
-    el('label', { sinif: 'alan__etiket', for: kimlik }, etiketMetni, zorunlu && el('span', { sinif: 'alan__zorunlu', 'aria-hidden': 'true', metin: ' *' })),
-    el('div', { sinif: 'alan__kutu' }, girdi),
-    yardim && el('p', { sinif: 'alan__yardim', id: `${kimlik}-yardim`, metin: yardim }),
-  );
-}
-
-/**
- * @param {{ kod: string, etiket: string, aciklama: string, tip: 'sayi'|'onay', birim?: string, yardim?: string }} alan
+ * @param {{ kod: string, etiket: string, aciklama: string, tip: 'sayi'|'onay'|'dilSinavi', birim?: string, yardim?: string }} alan
  * @param {any} deger
  * @param {(kod: string, deger: any) => void} onDegis
  */
@@ -210,7 +186,8 @@ export function tarihBeyanAdimi(baglam) {
     const alanlar = beyanAlanlari(veri, aday.kadro, aday.temelAlan);
     const beyanDegis = (/** @type {string} */ kod, /** @type {any} */ deger) => gonder({ tur: 'BEYAN_GUNCELLE', anahtar: kod, deger });
     const gruplar = [...new Set(alanlar.flatMap((a) => (a.grup ? [a.grup.id] : [])))].map((id) => alanlar.filter((a) => a.grup?.id === id));
-    const tekler = alanlar.filter((a) => !a.grup);
+    const dilSinavi = alanlar.find((a) => a.tip === 'dilSinavi');
+    const tekler = alanlar.filter((a) => !a.grup && a !== dilSinavi);
     yerlestir(
       kok,
       el(
@@ -230,6 +207,7 @@ export function tarihBeyanAdimi(baglam) {
             el('p', { sinif: 'kucuk soluk', metin: 'Faaliyet olarak girilemeyen koşullar için beyanınız. Ayrıntı için "i" simgesine bakın.' }),
           ),
           gruplar.map((grup) => beyanGrubu(grup, aday.beyanlar, beyanDegis)),
+          dilSinavi && dilSinaviAlani(dilSinavi, veri.dilSinavlari ?? [], aday.beyanlar, beyanDegis),
           tekler.length > 0 &&
             el(
               'div',

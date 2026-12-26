@@ -179,7 +179,7 @@ describe('beyanAlanlari', () => {
     const tip = Object.fromEntries(b.map((x) => [x.kod, x.tip]));
     expect(tip).toMatchObject({
       DERS_VEYA_TEZ: 'onay',
-      DIL_PUANI: 'sayi',
+      DIL_PUANI: 'dilSinavi',
       YABANCI_DIL_BOLUM: 'onay',
       SANAYI_ISBIRLIGI: 'onay',
       POSTDOK_AY: 'sayi',

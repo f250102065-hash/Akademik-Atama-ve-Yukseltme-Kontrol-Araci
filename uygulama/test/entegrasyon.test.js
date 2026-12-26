@@ -54,6 +54,15 @@ const ayarlar = { jwtGizli: 'entegrasyon-gizli', jwtSure: '8h' };
     expect(typeof json.kosullar[0].tuketir).toBe('boolean');
   });
 
+  test('dil sınavları ve denklikleri seed ile aynıdır', async () => {
+    const json = kuralSetiJsonu(await depolar.kuralSeti.satirlari());
+    const seed = kuralSetiJsonu(await seedDepolar().kuralSeti.satirlari());
+    expect(json.dilSinavlari).toEqual(seed.dilSinavlari);
+    expect(json.kosullar.filter((/** @type {any} */ k) => k.parametreler.dilSinavi === true).map((/** @type {any} */ k) => k.maddeNo).sort()).toEqual(
+      ['10h', '11i', '12i', '13g', '14g', '9h'],
+    );
+  });
+
   describe('admin', () => {
     test('oluşturma, e-posta çakışması (409), şifre güncelleme ve oturum sürümü', async () => {
       const a = await depolar.admin.olustur({ adSoyad: 'Bir', eposta: 'bir@x.com', sifreHash: 'h'.repeat(60) });

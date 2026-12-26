@@ -19,7 +19,7 @@ const klasor = `${kok}ornekler/`;
 const kuralSetiJson = JSON.parse(readFileSync(`${kok}test/frontend/yardimcilar/kuralSeti.json`, 'utf8'));
 const kuralSeti = KuralSeti.jsondanOlustur(kuralSetiJson);
 // Canlı kural setinin sürüm damgası (db/init/02_kural_seti.sql); örnekler bununla uyarısız yüklenir.
-const GUNCEL_DAMGA = '2026-12-16T09:00:00.000Z';
+const GUNCEL_DAMGA = '2026-12-26T09:00:00.000Z';
 const ESKI_DAMGA = '2026-10-01T09:00:00.000Z';
 
 const BEKLENEN = {
@@ -33,6 +33,9 @@ const BEKLENEN = {
   '08-dr-ogretim-uyesi-yeniden-atama.json': { kadro: 'DR_OGR_YENIDEN', alan: 'MUH', toplam: 164.25, saglanan: 1, kosul: 1, eksik: [], faaliyet: 7 },
   '09-beyan-tabanli-kurallar.json': { kadro: 'DOCENT', alan: 'MUH', toplam: 459.5, saglanan: 8, kosul: 10, eksik: ['11c', '11h'], faaliyet: 14 },
 };
+
+/** Dil sınavı alanının (DIL_PUANI) birlikte yazdığı beyanlar. */
+const DIL_BEYANLARI = ['DIL_SINAVI', 'DIL_SINAV_TARIHI', 'DIL_DUZEYI', 'DIL_GECERLILIK_SONU'];
 
 const dosyalar = readdirSync(klasor).filter((ad) => ad.endsWith('.json')).sort();
 const ham = (ad) => readFileSync(`${klasor}${ad}`, 'utf8');
@@ -72,6 +75,7 @@ describe('örnek hesap dosyaları', () => {
       const durum = durumOku(ad);
       const { kadro, temelAlan } = durum.aday;
       const beyanKodlari = beyanAlanlari(kuralSetiJson, kadro, temelAlan).map((a) => a.kod);
+      if (beyanKodlari.includes('DIL_PUANI')) beyanKodlari.push(...DIL_BEYANLARI);
       for (const kod of Object.keys(durum.aday.beyanlar)) expect(beyanKodlari, `beyan ${kod}`).toContain(kod);
 
       const kimlikler = new Set();

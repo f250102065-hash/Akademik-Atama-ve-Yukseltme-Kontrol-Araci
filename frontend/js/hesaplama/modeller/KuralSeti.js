@@ -30,7 +30,8 @@ export class KuralSeti {
    * @param {{id: number, ad: string, versiyon: string, yururlukTarihi: Date,
    *   faaliyetTurleri: FaaliyetTuru[],
    *   yazarCarpanlari: Array<{yazarSayisiMin: number, yazarSayisiMax: number|null, ilkIsim: number|null, digerleri: number|null}>,
-   *   tavanlar: Object[], kosullar: Object[], baslicaEserKurallari: Object[]}} alanlar
+   *   tavanlar: Object[], kosullar: Object[], baslicaEserKurallari: Object[],
+   *   dilSinavlari?: import('../dilSinavi.js').DilSinavi[]}} alanlar
    */
   constructor(alanlar) {
     this.id = alanlar.id;
@@ -41,6 +42,8 @@ export class KuralSeti {
     this.#yazarCarpanlari = alanlar.yazarCarpanlari;
     this.#hamKosullar = alanlar.kosullar;
     this.#hamBaslicaEserKurallari = alanlar.baslicaEserKurallari;
+    /** Yabancı dil sınavları ve KPDS/ÜDS/YDS/e-YDS denklikleri. */
+    this.dilSinavlari = alanlar.dilSinavlari ?? [];
     /** @type {import('../tavan/Tavan.js').Tavan[]} */
     this.tavanlar = alanlar.tavanlar.map((k) => tavanOlustur(/** @type {any} */ (k)));
   }
@@ -70,6 +73,7 @@ export class KuralSeti {
       tavanlar: json.tavanlar ?? [],
       kosullar: json.kosullar ?? [],
       baslicaEserKurallari: json.baslicaEserKurallari ?? [],
+      dilSinavlari: json.dilSinavlari ?? [],
     });
   }
 
@@ -121,7 +125,7 @@ export class KuralSeti {
         throw new Error(`Başlıca eser tanımı bulunamadı: ${alan}/${grup}`);
       }
       const altlar = hamlar.filter((a) => a.ustKosulId === k.id).sort((a, b) => a.sira - b.sira);
-      return kosulOlustur({ ...k, altlar }, { baslicaTanimi });
+      return kosulOlustur({ ...k, altlar }, { baslicaTanimi, dilSinavlari: this.dilSinavlari });
     });
   }
 

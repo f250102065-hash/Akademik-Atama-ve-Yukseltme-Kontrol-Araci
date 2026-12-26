@@ -59,7 +59,7 @@ const BEYANLAR = {
   ARGE_PROJESI: { etiket: 'Ar-Ge projesi', yardim: 'TÜBİTAK / TÜSEB / AB / TUB ya da BAP projesi' },
   ATAMA_YIL: { etiket: 'Son atamadan bu yana süre', birim: 'yıl' },
   TEZDEN_IKI_FAALIYET: { etiket: 'Tezden üretilen faaliyetler', yardim: 'En az ikisi tezlerden, biri doktora tezinden' },
-  DIL_PUANI: { etiket: 'Yabancı dil puanı', birim: 'puan', yardim: 'Başvuru tarihinde geçerli sınav puanı' },
+  DIL_PUANI: { etiket: 'Yabancı dil sınavı', birim: 'puan', yardim: 'Başvuru tarihinde geçerli sınav puanı' },
   YABANCI_DIL_BOLUM: { etiket: 'Tamamen yabancı dilde eğitim veren bölüm', yardim: 'Bu durumda daha yüksek puan aranır' },
   DERS_VEYA_TEZ: { etiket: 'Ders verme ya da tez yönetimi', yardim: 'Başvurulan alanda ders ya da asıl danışmanlık' },
   LISANSUSTU_TEZ_YONETIMI: { etiket: 'Lisansüstü tez yönetimi', yardim: 'En az iki tez, biri tamamlanmış' },
