@@ -333,8 +333,41 @@
 }
 
 .beyan-grubu__deger {
-  max-width: 24rem;
+  max-width: 48rem;
   padding-top: var(--a-2);
+}
+
+.basvuru-cubugu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--a-3);
+}
+
+.basvuru-cubugu .alan {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.alan__hata {
+  margin: 0;
+  color: var(--hata-koyu);
+  font-size: var(--boyut-ufak);
+}
+
+textarea.alan__girdi {
+  resize: vertical;
+}
+
+.beyan-onay__aciklama {
+  padding-top: var(--a-2);
+}
+
+.beyan-detay__eksikler,
+.kosul-nedenleri {
+  margin: 0;
+  padding-left: var(--a-4);
+  color: var(--uyari-metin, inherit);
 }
 
 .dil-sinavi__durum[data-durum='gecerli'] {

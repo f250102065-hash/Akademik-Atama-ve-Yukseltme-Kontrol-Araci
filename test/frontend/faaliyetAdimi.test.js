@@ -6,7 +6,7 @@ import { ilerlemeYuzdesi, onayTipiMi } from '../../frontend/js/bilesenler/kosulI
 import { baslat } from '../../frontend/js/sayfalar/hesapla.js';
 import {
   acikPencere, alan, alanVarMi, bekle, bekleyene, dugme, dugmeVarMi, erisilebilirAciklama, erisilebilirAd, fetchKur,
-  isaretle, KAYIT_ANAHTARI, kayitOku, kayitYaz, kuralSeti as kuralSetiJson, metinBul, sayfaYukle, yaz,
+  isaretle, KAYIT_ANAHTARI, kayitOku, kayitYaz, kuralSeti as kuralSetiJson, metinBul, sayfaYukle, TAM_BEYANLAR, yaz,
 } from './yardimcilar/ortam.js';
 
 const ileri = () => document.getElementById('ileri');
@@ -23,7 +23,7 @@ function kayitHazirla(faaliyetler = [], beyanlar = {}) {
   kayitYaz({
     surum: 1,
     kuralSetiGuncellenme: kuralSetiJson.guncellenmeTarihi,
-    aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar },
+    aday: { kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2015-06-01', beyanlar: { ...TAM_BEYANLAR, ...beyanlar } },
     faaliyetler,
   });
 }

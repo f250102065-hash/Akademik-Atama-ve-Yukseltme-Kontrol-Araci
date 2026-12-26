@@ -22,13 +22,15 @@ export class Filtre {
    * `ozellikSuzgeci` verilirse adı geçen kodlarda beyan edilen seçenek / özellik de aranır
    * (ör. "C-2 (BKCI, Scopus)": `{ "C-2": { "secenek": ["bkciScopus"] } }`, bkz. OzellikSuzgeci).
    * @param {{kodlar?: string[], kategoriler?: string[], tarihSiniri?: 'doktora'|'docentlik'|'sonAtama'|null,
-   *   kendiTezindenHaric?: boolean, ozellikSuzgeci?: Object<string, Object<string, any[]>>|null}} [secenekler]
+   *   kendiTezindenHaric?: boolean, tezden?: boolean, ozellikSuzgeci?: Object<string, Object<string, any[]>>|null}} [secenekler]
    */
-  constructor({ kodlar = [], kategoriler = [], tarihSiniri = null, kendiTezindenHaric = false, ozellikSuzgeci = null } = {}) {
+  constructor({ kodlar = [], kategoriler = [], tarihSiniri = null, kendiTezindenHaric = false, tezden = false, ozellikSuzgeci = null } = {}) {
     this.kodlar = new Set(kodlar);
     this.kategoriler = new Set(kategoriler);
     this.tarihSiniri = tarihSiniri;
     this.kendiTezindenHaric = kendiTezindenHaric;
+    /** Yalnız adayın kendi lisansüstü tezinden üretilenler (Madde 9d, 10d). */
+    this.tezden = tezden;
     this.ozellikSuzgeci = ozellikSuzgeci === null || ozellikSuzgeci === undefined ? null : new OzellikSuzgeci(ozellikSuzgeci);
   }
 
@@ -66,6 +68,9 @@ export class Filtre {
 
     if (this.kendiTezindenHaric && pf.faaliyet.ozellik('kendiTezinden')) {
       nedenler.push('kendi tezinden üretilmiş');
+    }
+    if (this.tezden && !pf.faaliyet.ozellik('kendiTezinden')) {
+      nedenler.push('kendi tezinden üretilmemiş');
     }
 
     return nedenler;

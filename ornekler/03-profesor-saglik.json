@@ -1,6 +1,6 @@
 {
   "surum": 1,
-  "kuralSetiGuncellenme": "2026-12-26T09:00:00.000Z",
+  "kuralSetiGuncellenme": "2026-12-26T10:00:00.000Z",
   "aday": {
     "kadro": "PROFESOR",
     "temelAlan": "MIM_SOS_SAG",
@@ -14,7 +14,14 @@
       "DIL_SINAVI": "TOEFL_IBT",
       "DIL_SINAV_TARIHI": "2025-05-17",
       "DIL_PUANI": 100,
-      "DOCENTLIK_SONRASI_CALISMA_YIL": 9
+      "DOCENTLIK_SONRASI_CALISMA_YIL": 9,
+      "ARGE_KAYNAK": "TUBITAK",
+      "ARGE_PROJE_ADI": "Örnek Ar-Ge projesi",
+      "ARGE_ROL": "yurutucu",
+      "ARGE_EKIP": "Örnek Aday (yürütücü), Örnek Araştırmacı (araştırmacı)",
+      "ARGE_BASLANGIC": "2021-03-01",
+      "ARGE_DURUM": "tamamlandi",
+      "ARGE_BITIS": "2023-03-01"
     }
   },
   "faaliyetler": [

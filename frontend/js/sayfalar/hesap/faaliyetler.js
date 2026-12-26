@@ -62,7 +62,7 @@ export function faaliyetlerAdimi(ilkBaglam) {
     ozet.kok.remove();
     ozet = canliOzetOlustur({ kompakt: dar.eslesir });
     ozetiYerlestir();
-    ozet.guncelle(b.rapor);
+    ozet.guncelle(b.rapor, b.durum.faaliyetler);
   });
 
   const bilinenKodlar = () => new Set(b.veri.faaliyetTurleri.filter((/** @type {any} */ t) => t.aktif !== false).map((/** @type {any} */ t) => t.kod));
@@ -168,7 +168,7 @@ export function faaliyetlerAdimi(ilkBaglam) {
         onSil: sil,
       }),
     );
-    ozet.guncelle(rapor);
+    ozet.guncelle(rapor, durum.faaliyetler);
   }
 
   function yokEt() {

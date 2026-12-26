@@ -27,6 +27,11 @@ Kullanıcı kadrosunu (Dr. Öğretim Üyesi, Doçent, Profesör) ve temel alanı
 - Koşul kartları: her koşul için gerekli / mevcut / eksik değer, ilerleme çubuğu, sayılan faaliyetler ve eksik tarih ipuçları; alt koşullu (birinden biri, ikameli) maddeler iç içe gösterilir.
 - Sonuç raporu: kategori dökümü, tavana takılan ve hesaba katılmayan faaliyetler, yazdırma / PDF için ayrı baskı stili (yazar atfı baskıda korunur).
 - JSON indir / yükle; kural seti sürümü değiştiyse eski kayıtta uyarı, kural setinde artık olmayan kodlar için bilgi.
+- Adım kilidi: beyan koşulları sağlanmadan Faaliyetler adımına, bütün koşullar sağlanmadan Sonuç adımına geçilemez. Eksikler ve nedenleri alt çubukta ve canlı özette yazar.
+- Başvuru profilleri: her başvuru ayrı tutulur, ad verilebilir ve aralarında geçilebilir; hepsi yalnızca tarayıcıda durur.
+- Madde 7 ayrıntıları: post-doktorada süre (en az 6 ay), üniversite türü ve adı; Ar-Ge projesinde kaynak, ekip, tarihler ve rol (yalnız yürütücü / araştırmacı sayılır). Diğer beyanlara isteğe bağlı açıklama yazılabilir.
+- Tezden üretilen faaliyetler (Madde 9d, 10d) faaliyet formundaki "Kendi lisansüstü tezimden" bilgisiyle sayılır.
+- Başlıca eserlerde doçentlik tarihine göre analiz (Madde 13a, 14a).
 - Yabancı dil sınavı (Madde 2.6): KPDS, ÜDS, YDS, e-YDS ya da eşdeğer kabul edilen 15 sınavdan biri seçilir. Puan ÖSYM Eşdeğerlikler Dokümanı'na (11.03.2025) göre çevrilir; sonuç sınav tarihinden itibaren 5 yıl geçerlidir, süresi dolan puan sayılmaz.
 - Beyana dayalı kurallar:
   - aynı eserin farklı faaliyetlerde ikinci kez girilmesi (eser kimliği beyanı) tek sayılır,
@@ -124,9 +129,9 @@ Sertifika kendinden imzalıdır; tarayıcı bir kez uyarı verir. Varsayılan y�
 1. **Kadro ve alan:** kadronuzu ve temel alanınızı seçin.
 2. **Tarihler ve beyanlar:** kadroya göre doktora, doçentlik ve son atama tarihlerini, kural setinin istediği beyanları girin.
 3. **Faaliyetler:** yayın, proje ve diğer faaliyetleri ekleyin; canlı özet koşulların durumunu gösterir.
-4. **Sonuç:** her koşul için gerekli, mevcut ve eksik değeri görün; raporu yazdırın ya da JSON olarak indirin.
+4. **Sonuç** (bütün koşullar sağlanınca açılır): her koşul için gerekli, mevcut ve eksik değeri görün; raporu yazdırın ya da JSON olarak indirin.
 
-**Verileri temizle** tarayıcıdaki kaydı siler. **Hesaplamaya başla** yeni bir hesap açar; tarayıcıda eski bir kayıt varsa silmeden önce onay ister.
+**Verileri temizle** tarayıcıdaki kaydı siler. **Yeni başvuru** ayrı bir profil açar; önceki başvurular **Başvurularım** altında kalır ve yalnızca onayla silinir.
 
 ## Test verileri
 

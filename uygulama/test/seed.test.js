@@ -593,8 +593,19 @@ const alt = (maddeNo, parametreler) => ({ maddeNo, tip: 'BEYAN', parametreler })
 const MADDE_7 = kosul('7', 'BIRINDEN_BIRI', false, {}, {
   altlar: [
     alt('7.1', onay('SANAYI_ISBIRLIGI')),
-    alt('7.2', { beyanKodu: 'POSTDOK_AY', beklenen: { min: 6 } }),
-    alt('7.3', onay('ARGE_PROJESI')),
+    alt('7.2', { beyanKodu: 'POSTDOK_AY', beklenen: { min: 6 }, detaylar: [{ kod: 'POSTDOK_UNIVERSITE_TURU' }, { kod: 'POSTDOK_UNIVERSITE' }] }),
+    alt('7.3', {
+      ...onay('ARGE_PROJESI'),
+      detaylar: [
+        { kod: 'ARGE_KAYNAK', izinli: ['TUBITAK', 'TUSEB', 'AB', 'TUB', 'BAP_ONCELIKLI'] },
+        { kod: 'ARGE_PROJE_ADI' },
+        { kod: 'ARGE_ROL', izinli: ['yurutucu', 'arastirmaci'] },
+        { kod: 'ARGE_EKIP' },
+        { kod: 'ARGE_BASLANGIC', tarih: true },
+        { kod: 'ARGE_DURUM' },
+        { kod: 'ARGE_BITIS', tarih: true, sonra: 'ARGE_BASLANGIC', kosul: { beyanKodu: 'ARGE_DURUM', esit: 'tamamlandi' } },
+      ],
+    }),
   ],
 });
 /** Madde 8: son atama tarihinden sonra, her atama yılı için 25 puan. */
@@ -627,8 +638,7 @@ const BEKLENEN_KOSULLAR = {
     kosul('9b', 'MIN_PUAN', true, { kodlar: [...A4, 'A-3a'], esik: 60, ...GORUR }),
     kosul('9c', 'MIN_ADET', false, { kodlar: ['D-1', 'D-3'], adet: 2, altSart: { kodlar: ['D-1'], adet: 1 } }),
     kosul('9c', 'MIN_ADET', false, { kodlar: ['B-1', 'E-1'], adet: 2 }),
-    kosul('9d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'D-1'], adet: 2 }),
-    kosul('9d', 'BEYAN', false, onay('TEZDEN_IKI_FAALIYET')),
+    kosul('9d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'D-1'], adet: 2, tezden: true, altSart: { adet: 1, tezTuru: 'doktora' } }),
     kosul('9e', 'IKAMELI_PUAN', true, { kategoriler: KLM, esik: 15, ikame: { kodlar: [...A4, 'A-3a'] }, ...GORUR }),
     kosul('9f', 'MIN_PUAN', false, { kategoriler: A_G_KLM, esik: 150 }),
     kosul('9g', 'MIN_PUAN', false, { esik: 250 }, { referansToplam: true }),
@@ -639,8 +649,7 @@ const BEKLENEN_KOSULLAR = {
     kosul('10a', 'BASLICA_ESER', true, { adet: 1 }),
     kosul('10b', 'MIN_PUAN', true, { kodlar: [...A4, 'A-3a', 'A-3b', 'C-1', 'C-2', 'D-1'], esik: 60, ...GORUR }),
     kosul('10c', 'MIN_ADET', false, { kodlar: ['B-1', 'B-3', 'D-1', 'E-1'], adet: 4 }),
-    kosul('10d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'C-1', 'C-2', 'D-1'], adet: 2 }),
-    kosul('10d', 'BEYAN', false, onay('TEZDEN_IKI_FAALIYET')),
+    kosul('10d', 'MIN_ADET', false, { kategoriler: ['A', 'K'], kodlar: ['B-1', 'B-3', 'C-1', 'C-2', 'D-1'], adet: 2, tezden: true, altSart: { adet: 1, tezTuru: 'doktora' } }),
     kosul('10e', 'IKAMELI_PUAN', true, {
       kategoriler: KLM, esik: 15, ikame: { kodlar: [...A4, 'A-3a', 'A-3b', 'A-4a', 'B-1', 'B-3', 'C-1', 'C-2'] }, ...GORUR,
     }),
@@ -902,7 +911,7 @@ describe('kosullar.json', () => {
     ];
     const aday = {
       kadro: 'DOCENT', temelAlan: 'MUH', doktoraTarihi: '2018-06-01', basvuruTarihi: '2027-05-01',
-      beyanlar: { POSTDOK_AY: 6, DERS_VEYA_TEZ: true, DIL_SINAVI: 'YDS', DIL_SINAV_TARIHI: '2025-04-06', DIL_PUANI: 70 },
+      beyanlar: { POSTDOK_AY: 6, POSTDOK_UNIVERSITE_TURU: 'teknik', POSTDOK_UNIVERSITE: 'Örnek Teknik Üniversitesi', DERS_VEYA_TEZ: true, DIL_SINAVI: 'YDS', DIL_SINAV_TARIHI: '2025-04-06', DIL_PUANI: 70 },
     };
     const rapor = motor.calistir(faaliyetler, aday);
     expect(rapor.uyarilar).toEqual([]);

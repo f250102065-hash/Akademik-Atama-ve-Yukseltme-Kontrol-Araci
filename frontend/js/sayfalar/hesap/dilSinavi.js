@@ -3,32 +3,13 @@
 // Copyright (C) 2026 Ramazan Eren Tepe
 // Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
 import { ipucuDugmesi } from '../../bilesenler/ipucu.js';
+import { secimAlani } from '../../bilesenler/secimAlani.js';
 import { tarihAlani } from '../../bilesenler/tarihAlani.js';
 import { dilSinaviMetni } from '../../hesap/dilSinaviMetni.js';
 import { dilSinaviDegerlendir } from '../../hesaplama/dilSinavi.js';
 import { el, kimlikUret, sayiMetni, yerlestir } from '../../yardimcilar.js';
 
 /** @typedef {import('../../hesaplama/dilSinavi.js').DilSinavi} DilSinavi */
-
-/**
- * @param {{ etiketMetni: string, deger: any, secenekler: (Node)[], onDegis: (deger: string) => void }} p
- */
-function secimAlani({ etiketMetni, deger, secenekler, onDegis }) {
-  const kimlik = kimlikUret('dil');
-  const secici = /** @type {HTMLSelectElement} */ (
-    el('select', { id: kimlik, sinif: 'alan__girdi' }, el('option', { value: '', metin: 'Seçin' }), secenekler)
-  );
-  secici.value = deger ?? '';
-  // Kayıttaki değer listede yoksa (ör. kural setinden kaldırılmış sınav) "Seçin" gösterilir.
-  if (secici.selectedIndex === -1) secici.value = '';
-  secici.addEventListener('change', () => onDegis(secici.value));
-  return el(
-    'div',
-    { sinif: 'alan' },
-    el('label', { sinif: 'alan__etiket', for: kimlik, metin: etiketMetni }),
-    el('div', { sinif: 'alan__kutu' }, secici),
-  );
-}
 
 /** @param {{ sinav: DilSinavi, deger: any, onDegis: (deger: number|undefined) => void }} p */
 function puanAlani({ sinav, deger, onDegis }) {

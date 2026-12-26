@@ -67,6 +67,11 @@
           </div>
         </section>
 
+        <section class="kart yigin yigin--dar" id="basvurular" aria-labelledby="basvurular-baslik" hidden>
+          <h2 class="baslik-3" id="basvurular-baslik">Başvurularım</h2>
+          <ul class="basvuru-listesi" id="basvuru-listesi"></ul>
+        </section>
+
         <section aria-labelledby="nasil-calisir">
           <h2 class="baslik-2 bolum-basligi" id="nasil-calisir">Nasıl çalışır?</h2>
           <ol class="izgara izgara--4 adim-kartlari">
@@ -109,15 +114,15 @@
     </footer>
   </div>
 
-  <dialog class="pencere" id="yeni-hesap-penceresi" aria-labelledby="yeni-hesap-baslik" aria-describedby="yeni-hesap-metin">
-    <h2 class="pencere__baslik" id="yeni-hesap-baslik">Yeni hesap başlatılsın mı?</h2>
+  <dialog class="pencere" id="basvuru-sil-penceresi" aria-labelledby="basvuru-sil-baslik" aria-describedby="basvuru-sil-metin">
+    <h2 class="pencere__baslik" id="basvuru-sil-baslik">Başvuru silinsin mi?</h2>
     <div class="pencere__govde">
-      <p class="pencere__metin" id="yeni-hesap-metin"></p>
+      <p class="pencere__metin" id="basvuru-sil-metin"></p>
     </div>
     <div class="pencere__eylemler">
       <button type="button" class="dugme" id="once-json-indir">Önce JSON indir</button>
-      <button type="button" class="dugme" id="yeni-hesap-vazgec" data-ilk-odak>Vazgeç</button>
-      <button type="button" class="dugme dugme--tehlike" id="sil-ve-baslat">Sil ve yeni başlat</button>
+      <button type="button" class="dugme" id="basvuru-sil-vazgec" data-ilk-odak>Vazgeç</button>
+      <button type="button" class="dugme dugme--tehlike" id="basvuru-sil-onay">Sil</button>
     </div>
   </dialog>
 </body>

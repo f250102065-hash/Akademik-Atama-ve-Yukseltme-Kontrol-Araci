@@ -5,15 +5,17 @@
 import { ipucuDugmesi } from '../../bilesenler/ipucu.js';
 import { tarihAlani } from '../../bilesenler/tarihAlani.js';
 import { beyanAlanlari, seciliBeyan } from '../../hesap/beyanAlanlari.js';
-import { el, kimlikUret, yerlestir } from '../../yardimcilar.js';
+import { el, kimlikUret, sayiMetni, yerlestir } from '../../yardimcilar.js';
+import { beyanAciklamasi, beyanDetayAlanlari } from './beyanDetay.js';
 import { dilSinaviAlani } from './dilSinavi.js';
 
 /**
  * @param {{ kod: string, etiket: string, aciklama: string, tip: 'sayi'|'onay'|'dilSinavi', birim?: string, yardim?: string }} alan
  * @param {any} deger
  * @param {(kod: string, deger: any) => void} onDegis
+ * @param {Node|null} [aciklama] beyan işaretliyken açılan açıklama alanı
  */
-function beyanAlani(alan, deger, onDegis) {
+function beyanAlani(alan, deger, onDegis, aciklama = null) {
   const kimlik = kimlikUret(`beyan-${alan.kod}`);
   const yardimKimligi = `${kimlik}-yardim`;
   if (alan.tip === 'onay') {
@@ -25,9 +27,13 @@ function beyanAlani(alan, deger, onDegis) {
         sinif: 'anahtar',
         checked: deger === true,
         'aria-describedby': alan.yardim ? yardimKimligi : undefined,
-        onChange: () => onDegis(alan.kod, girdi.checked),
+        onChange: () => {
+          onDegis(alan.kod, girdi.checked);
+          aciklamaKabi.hidden = !girdi.checked;
+        },
       })
     );
+    const aciklamaKabi = el('div', { sinif: 'beyan-onay__aciklama', hidden: deger !== true }, aciklama);
     return el(
       'div',
       { role: 'group', 'aria-label': alan.etiket, sinif: 'beyan-onay' },
@@ -38,6 +44,7 @@ function beyanAlani(alan, deger, onDegis) {
         ipucuDugmesi(alan.etiket, alan.aciklama),
       ),
       alan.yardim && el('p', { sinif: 'alan__yardim', id: yardimKimligi, metin: alan.yardim }),
+      aciklama && aciklamaKabi,
     );
   }
   const girdi = /** @type {HTMLInputElement} */ (
@@ -120,19 +127,29 @@ function beyanGrubu(alanlar, beyanlar, onDegis) {
     el('p', { sinif: 'kucuk soluk beyan-grubu__aciklama' }, 'Seçeneklerden birinin sağlanması yeterlidir.', ipucuDugmesi(baslik, aciklama)),
     alanlar.map((a) => {
       const oge = secenek(a.kod, a.secenek ?? a.etiket, a.yardim, ipucuDugmesi(a.secenek ?? a.etiket, a.aciklama));
+      const kap = el('div', { sinif: 'beyan-grubu__deger yigin yigin--dar', hidden: secili?.kod !== a.kod });
       if (a.tip === 'sayi') {
         const { yardim, ...sayiAlani } = a;
-        const kap = el(
-          'div',
-          { sinif: 'beyan-grubu__deger', hidden: secili?.kod !== a.kod },
-          beyanAlani({ ...sayiAlani, yardim: `En az ${a.enAz} ${a.birim ?? ''}`.trim() }, sayilar.get(a.kod), (kod, deger) => {
+        const enAz = `En az ${a.enAz} ${a.birim ?? ''}`.trim();
+        const hata = el('p', { sinif: 'alan__hata', role: 'status' });
+        const hatayiYaz = (/** @type {any} */ deger) => {
+          const az = typeof deger === 'number' && deger < (a.enAz ?? 0);
+          hata.textContent = az ? `${enAz} olmalıdır; ${sayiMetni(deger)} ${a.birim ?? ''} ile devam edilemez` : '';
+          hata.hidden = !az;
+        };
+        hatayiYaz(sayilar.get(a.kod));
+        kap.append(
+          beyanAlani({ ...sayiAlani, yardim: enAz }, sayilar.get(a.kod), (kod, deger) => {
             sayilar.set(kod, deger ?? null);
             onDegis(kod, deger ?? null);
+            hatayiYaz(deger);
           }),
+          hata,
         );
-        acilanlar.push({ kod: a.kod, kap });
-        oge.append(kap);
       }
+      kap.append(a.detaylar ? beyanDetayAlanlari(a.detaylar, beyanlar, onDegis) : beyanAciklamasi(a.kod, beyanlar, onDegis));
+      acilanlar.push({ kod: a.kod, kap });
+      oge.append(kap);
       return oge;
     }),
     secenek(null, 'Hiçbiri'),
@@ -212,7 +229,14 @@ export function tarihBeyanAdimi(baglam) {
             el(
               'div',
               { sinif: 'izgara izgara--2-md' },
-              tekler.map((alan) => beyanAlani(alan, aday.beyanlar[alan.kod], beyanDegis)),
+              tekler.map((alan) => 
+                beyanAlani(
+                  alan,
+                  aday.beyanlar[alan.kod],
+                  beyanDegis,
+                  alan.tip === 'onay' ? beyanAciklamasi(alan.kod, aday.beyanlar, beyanDegis) : null,
+                ),
+              ),
             ),
         ),
     );

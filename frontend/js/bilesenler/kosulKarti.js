@@ -3,6 +3,7 @@
 // Copyright (C) 2026 Ramazan Eren Tepe
 // Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
 import { dilSinaviMetni } from '../hesap/dilSinaviMetni.js';
+import { altSartMetni, beyanSatirlari, eksikNedenleri, tarihAnaliziSatirlari } from '../hesap/kosulNedenleri.js';
 import { eksikTarihIpucu } from '../hesap/tarihIpuclari.js';
 import { el, ikon, kimlikUret, sayiMetni } from '../yardimcilar.js';
 import { kosulBasligi, kosulDurumu } from './kosulIlerleme.js';
@@ -11,9 +12,10 @@ import { kosulBasligi, kosulDurumu } from './kosulIlerleme.js';
  * Koşulun ek bilgilerini (ikame, başlıca eser ret nedenleri, atama yılı eksikliği …) metin satırlarına çevirir.
  * @param {any} sonuc
  * @param {(id: string) => string} ad
+ * @param {Object<string, any>} beyanlar
  * @returns {string[]}
  */
-function ekSatirlar(sonuc, ad) {
+function ekSatirlar(sonuc, ad, beyanlar) {
   const detay = sonuc.detay ?? {};
   const satirlar = [];
   if (detay.dilSinavi && sonuc.saglandi) satirlar.push(dilSinaviMetni(detay.dilSinavi));
@@ -28,12 +30,11 @@ function ekSatirlar(sonuc, ad) {
     satirlar.push(`Sınır tarihinden sonraki puan ${sayiMetni(mevcut)} / ${sayiMetni(gerekli)}: bu sınır sağlanmadan A kategorisinden ekleme yapılmaz`);
   }
   if ('altSartGerekli' in detay) {
-    satirlar.push(`Alt şart: ${sayiMetni(detay.altSartMevcut)} / ${sayiMetni(detay.altSartGerekli)}`);
+    satirlar.push(altSartMetni(detay));
   }
   if (detay.saglayan) satirlar.push(`Sağlayan: Madde ${detay.saglayan}`);
-  if (detay.enAzBiriSonraSaglandi === false) {
-    satirlar.push('Sayılan eserlerden en az biri gerekli sınır tarihinden sonra olmalı');
-  }
+  satirlar.push(...beyanSatirlari(detay, beyanlar));
+  if (detay.tarihAnalizi) satirlar.push(...tarihAnaliziSatirlari(detay.tarihAnalizi, ad));
   for (const u of detay.uymayanlar ?? []) satirlar.push(`${ad(u.id)}: ${u.nedenler.join(', ')}`);
   return satirlar;
 }
@@ -55,9 +56,8 @@ export function kosulKarti({ sonuc, faaliyetler, ic = false, kuralSetiVeri, aday
     const f = bul.get(id);
     return f ? `${f.baslik || f.kod} (${f.kod})` : id;
   };
-  const ek = ekSatirlar(sonuc, ad);
+  const ek = ekSatirlar(sonuc, ad, aday?.beyanlar ?? {});
   const tarihIpucu = eksikTarihIpucu(sonuc, kuralSetiVeri, aday);
-  const dilNedeni = sonuc.detay?.dilSinavi ? dilSinaviMetni(sonuc.detay.dilSinavi) : null;
   const altSonuclar = sonuc.altSonuclar ?? [];
   const kullanilanlar = sonuc.kullanilanlar ?? [];
   const detayVar = ek.length > 0 || altSonuclar.length > 0 || kullanilanlar.length > 0;
@@ -77,9 +77,9 @@ export function kosulKarti({ sonuc, faaliyetler, ic = false, kuralSetiVeri, aday
           'div',
           { sinif: 'uyari-kutusu__metin' },
           el('p', { metin: sonuc.mesaj }),
-          el('p', { sinif: 'kalin', metin: `Eksik: ${sayiMetni(sonuc.eksik)}` }),
+          sonuc.eksik !== 0 && el('p', { sinif: 'kalin', metin: `Eksik: ${sayiMetni(sonuc.eksik)}` }),
           tarihIpucu && el('p', { metin: tarihIpucu }),
-          dilNedeni && el('p', { metin: dilNedeni }),
+          eksikNedenleri(sonuc).map((neden) => el('p', { metin: neden })),
         ),
       ),
     );

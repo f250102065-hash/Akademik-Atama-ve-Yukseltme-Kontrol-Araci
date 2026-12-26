@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Ramazan Eren Tepe
 // Ek şartlar (AGPL-3.0 md. 7): LICENSE-EK-SARTLAR
+import { eksikNedenleri, tarihAnaliziSatirlari } from '../hesap/kosulNedenleri.js';
 import { el, sayiMetni } from '../yardimcilar.js';
 
 /**
@@ -79,9 +80,17 @@ export function kosulDurumu(sonuc) {
 }
 
 /**
- * Canlı özetteki tek koşul satırı.
+ * Canlı özetteki tek koşul satırı. Sağlanmayan koşulda nedenler de yazılır: Sonuç adımı kilitliyken aday
+ * neyi düzelteceğini burada görür.
  * @param {any} sonuc
+ * @param {(id: string) => string} [ad] faaliyet kimliğinden okunur ad
  */
-export function kosulIlerleme(sonuc) {
-  return el('div', { sinif: 'kosul-ilerleme', veri: { durum: sonuc.saglandi ? 'saglandi' : 'eksik' } }, kosulBasligi(sonuc), kosulDurumu(sonuc));
+export function kosulIlerleme(sonuc, ad = (id) => id) {
+  const nedenler = eksikNedenleri(sonuc);
+  if (!sonuc.saglandi) {
+    if (sonuc.detay?.tarihAnalizi?.eserler.length > 0) nedenler.push(...tarihAnaliziSatirlari(sonuc.detay.tarihAnalizi, ad));
+    nedenler.push(...(sonuc.detay?.uymayanlar ?? []).map((/** @type {any} */ u) => `${ad(u.id)}: ${u.nedenler.join(', ')}`));
+  }
+  return el('div', { sinif: 'kosul-ilerleme', veri: { durum: sonuc.saglandi ? 'saglandi' : 'eksik' } }, kosulBasligi(sonuc), kosulDurumu(sonuc),
+    nedenler.length > 0 && el('ul', { sinif: 'ufak kosul-nedenleri' }, nedenler.map((n) => el('li', { metin: n }))));
 }

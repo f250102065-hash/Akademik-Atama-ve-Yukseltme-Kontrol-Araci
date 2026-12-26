@@ -94,6 +94,37 @@ function juriAlanlari(tur) {
 }
 
 /**
+ * "Kendi lisansüstü tezimden" onayı. Tür, tezden üretilen faaliyet arayan bir koşulda (Madde 9d, 10d)
+ * sayılıyorsa hangi tezden üretildiği de sorulur.
+ * @param {any} tur
+ * @param {any} kuralSetiVeri
+ * @param {string} [kadro]
+ * @param {string} [temelAlan]
+ * @returns {Alan[]}
+ */
+function tezAlanlari(tur, kuralSetiVeri, kadro, temelAlan) {
+  /** @type {Alan} */
+  const onay = { ad: 'ozellikler.kendiTezinden', etiket: 'Kendi lisansüstü tezimden', tip: 'onay', zorunlu: false };
+  const kosul = (kuralSetiVeri?.kosullar ?? []).find(
+    (/** @type {any} */ k) =>
+      k.parametreler?.tezden === true && k.kadro === kadro && (k.temelAlan == null || !temelAlan || k.temelAlan === temelAlan) &&
+      ((k.parametreler.kodlar ?? []).includes(tur.kod) || (k.parametreler.kategoriler ?? []).includes(tur.kategori)),
+  );
+  if (!kosul) return [onay];
+  return [
+    { ...onay, yardim: `Madde ${kosul.maddeNo}: tezinizden üretilmiş en az ${kosul.parametreler.adet} faaliyet aranır, en az biri doktora tezinden olmalıdır.` },
+    {
+      ad: 'ozellikler.tezTuru',
+      etiket: 'Hangi tezden üretildi?',
+      tip: 'secim',
+      zorunlu: true,
+      secenekler: [{ deger: 'yuksekLisans', etiket: 'Yüksek lisans tezi' }, { deger: 'doktora', etiket: 'Doktora tezi' }],
+      kosul: (f) => f.ozellikler?.kendiTezinden === true,
+    },
+  ];
+}
+
+/**
  * Eserin, adayın hangi eseri kullanacağını seçtiği (tüketen) adet koşulunda sayılıp sayılamayacağı: 11b, 12b, 13b, 14b.
  * @param {any} tur
  * @param {any} kuralSetiVeri
@@ -369,12 +400,8 @@ export function formAlanlari(tur, kuralSetiVeri, kadro, temelAlan) {
     zorunlu: juri.length > 0,
     yardim: juri.length > 0 ? 'Savunmanın ya da komite toplantısının tarihi' : 'Tarih girilmezse tarih sınırlı koşullarda sayılmaz',
   });
-  alanlar.push({
-    ad: 'ozellikler.kendiTezinden',
-    etiket: 'Kendi lisansüstü tezimden',
-    tip: 'onay',
-    zorunlu: false,
-  });
+  // Jüri / komite üyeliği (H-2, H-3) kendi tezinden üretilmiş olamaz.
+  if (juri.length === 0) alanlar.push(...tezAlanlari(tur, kuralSetiVeri, kadro, temelAlan));
 
   alanlar.push(...baslicaEserAlanlari(tur.kod, kuralSetiVeri, kadro, temelAlan));
   alanlar.push(...adetSecimAlani(tur, kuralSetiVeri, kadro, temelAlan));

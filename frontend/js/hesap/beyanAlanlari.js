@@ -10,6 +10,7 @@ import { beyanBilgisi } from './etiketler.js';
  * @typedef {{
  *   kod: string, etiket: string, aciklama: string, tip: 'sayi'|'onay'|'dilSinavi', birim?: string, yardim?: string,
  *   secenek?: string, enAz?: number, grup?: BeyanGrubu,
+ *   detaylar?: import('../hesaplama/beyanDetaylari.js').BeyanDetayi[],
  * }} BeyanAlani
  */
 
@@ -59,6 +60,7 @@ export function beyanAlanlari(kuralSetiVeri, kadro, temelAlan) {
       const tip = p.dilSinavi === true ? 'dilSinavi' : beklenen.min !== undefined ? 'sayi' : 'onay';
       ekle(p.beyanKodu, k.aciklama, tip, undefined, {
         ...(tip === 'sayi' ? { enAz: beklenen.min } : {}),
+        ...(p.detaylar ? { detaylar: p.detaylar } : {}),
         ...grupBul(k),
       });
       if (beklenen.alternatif?.beyanKodu) {
