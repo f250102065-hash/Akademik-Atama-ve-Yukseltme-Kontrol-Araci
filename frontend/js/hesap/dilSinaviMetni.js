@@ -26,6 +26,6 @@ export function dilSinaviMetni(d) {
     case 'SURESI_DOLMUS':
       return `${d.sinav} sonucunun geçerliliği ${tarihYaz(d.gecerlilikSonu)} tarihinde doldu; puan sayılmıyor`;
     default:
-      return `${d.sinav}: KPDS/ÜDS/YDS/e-YDS puanı ${sayiMetni(d.karsilik)}, ${tarihYaz(d.gecerlilikSonu)} tarihine kadar geçerli`;
+      return `${d.sinav}: ${d.dogrudan ? 'puan' : 'KPDS/ÜDS/YDS/e-YDS puanı'} ${sayiMetni(d.karsilik)}, ${tarihYaz(d.gecerlilikSonu)} tarihine kadar geçerli`;
   }
 }

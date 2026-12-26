@@ -25,13 +25,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('dil sınavı alanı', () => {
-  it('ÖSYM sınavları ve eşdeğer sınavlar dile göre gruplanır; başta yalnız seçim görünür', () => {
+  it('merkezi sınavlar ve eşdeğer sınavlar dile göre gruplanır; başta yalnız seçim görünür', () => {
     adimKur();
     const secici = alan('Sınav');
     expect([...secici.querySelectorAll('optgroup')].map((g) => g.label)).toEqual([
-      'ÖSYM sınavları', 'İngilizce', 'Almanca', 'Fransızca', 'İtalyanca', 'İspanyolca', 'Rusça',
+      'Merkezi sınavlar', 'İngilizce', 'Almanca', 'Fransızca', 'İtalyanca', 'İspanyolca', 'Rusça',
     ]);
-    expect([...secici.querySelectorAll('optgroup')[0].children].map((o) => o.textContent)).toEqual(['YDS', 'e-YDS', 'KPDS', 'ÜDS']);
+    expect([...secici.querySelectorAll('optgroup')[0].children].map((o) => o.textContent)).toEqual(['YDS', 'e-YDS', 'KPDS', 'ÜDS', 'YÖKDİL']);
     expect(secici.value).toBe('');
     expect(alanVarMi('Sınav tarihi')).toBe(false);
     expect(durum()).toBe('Yabancı dil sınavı seçilmedi');
@@ -45,7 +45,7 @@ describe('dil sınavı alanı', () => {
     expect(durum()).toMatch(/Sınav tarihi girilmedi/);
     yaz(alan('Sınav tarihi'), '2025-04-06');
     expect(b).toMatchObject({ DIL_SINAVI: 'YDS', DIL_SINAV_TARIHI: '2025-04-06', DIL_PUANI: 72 });
-    expect(durum()).toBe('YDS: KPDS/ÜDS/YDS/e-YDS puanı 72, 06.04.2030 tarihine kadar geçerli');
+    expect(durum()).toBe('YDS: puan 72, 06.04.2030 tarihine kadar geçerli');
     yaz(alan('Sınav tarihi'), '2020-04-06');
     expect(durum()).toMatch(/geçerliliği 06\.04\.2025 tarihinde doldu; puan sayılmıyor/);
   });
@@ -69,7 +69,7 @@ describe('dil sınavı alanı', () => {
     expect(durum()).toMatch(/puanı 80/);
   });
 
-  it('ÖSYM sınavları arasında puan korunur; başka ölçekteki sınava geçince önceki sonuç silinir', () => {
+  it('merkezi sınavlar arasında puan korunur; başka ölçekteki sınava geçince önceki sonuç silinir', () => {
     const b = adimKur({ DIL_SINAVI: 'YDS', DIL_SINAV_TARIHI: '2025-04-06', DIL_PUANI: 72 });
     yaz(alan('Sınav'), 'E_YDS');
     expect(alan('e-YDS puanı').value).toBe('72');

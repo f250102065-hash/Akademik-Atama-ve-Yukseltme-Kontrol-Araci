@@ -173,7 +173,7 @@ CREATE TABLE `baslica_eser_kurallari` (
 
 -- ---------------------------------------------------------------------
 -- 10. Yabancı dil sınavları (Madde 2.6)
---     dil boşsa ÖSYM sınavıdır (KPDS, ÜDS, YDS, e-YDS): puanı doğrudan
+--     dil boşsa merkezi sınavdır (KPDS, ÜDS, YDS, e-YDS, YÖKDİL): puanı doğrudan
 --     sayılır, denklik satırı yoktur. giris PUAN ise sayı, DUZEY ise
 --     düzey / derece seçimi alınır. gecerlilik_yil sınav tarihinden sayılır.
 -- ---------------------------------------------------------------------

@@ -5,7 +5,7 @@
 -- Akademik Puan · Kural seti verisi
 -- Yönetmelik kural seti: 1 kural seti, 18 kategori, 117 faaliyet türü,
 -- 177 puan seçeneği, 12 yazar çarpanı, 12 tavan, 73 koşul,
--- 25 başlıca eser kuralı, 19 yabancı dil sınavı, 121 sınav denkliği.
+-- 25 başlıca eser kuralı, 20 yabancı dil sınavı, 121 sınav denkliği.
 -- Bu dosya 01_sema.sql'den sonra, mysql konteyneri ilk kez başlarken
 -- otomatik çalışır. Tablolar yabancı anahtar sırasına göre yüklenir.
 -- Kimlikler (id) sabittir; koşulların ust_kosul_id değerleri buna bağlıdır.
@@ -17,7 +17,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. kural_setleri: Kural seti (yönetmelik sürümü)
-INSERT INTO `kural_setleri` (`id`, `ad`, `versiyon`, `yururluk_tarihi`, `guncelleme_tarihi`) VALUES (1,'KTÜN Akademik Atama-Yükseltme Ölçütleri','v1','2027-04-01','2026-12-26 10:00:00.000');
+INSERT INTO `kural_setleri` (`id`, `ad`, `versiyon`, `yururluk_tarihi`, `guncelleme_tarihi`) VALUES (1,'KTÜN Akademik Atama-Yükseltme Ölçütleri','v1','2027-04-01','2026-12-26 13:00:00.000');
 
 -- 2. kategoriler: Faaliyet kategorileri
 INSERT INTO `kategoriler` (`id`, `kural_seti_id`, `kod`, `ad`, `sira`) VALUES (1,1,'A','Uluslararası Çalışmalar',1);
@@ -487,6 +487,7 @@ INSERT INTO `dil_sinavlari` (`id`, `kural_seti_id`, `kod`, `ad`, `dil`, `giris`,
 INSERT INTO `dil_sinavlari` (`id`, `kural_seti_id`, `kod`, `ad`, `dil`, `giris`, `ust_puan`, `gecerlilik_yil`, `sira`) VALUES (17,1,'CELI','CELI','İtalyanca','DUZEY',NULL,5,17);
 INSERT INTO `dil_sinavlari` (`id`, `kural_seti_id`, `kod`, `ad`, `dil`, `giris`, `ust_puan`, `gecerlilik_yil`, `sira`) VALUES (18,1,'DELE','DELE','İspanyolca','DUZEY',NULL,5,18);
 INSERT INTO `dil_sinavlari` (`id`, `kural_seti_id`, `kod`, `ad`, `dil`, `giris`, `ust_puan`, `gecerlilik_yil`, `sira`) VALUES (19,1,'TORFL','TORFL','Rusça','DUZEY',NULL,5,19);
+INSERT INTO `dil_sinavlari` (`id`, `kural_seti_id`, `kod`, `ad`, `dil`, `giris`, `ust_puan`, `gecerlilik_yil`, `sira`) VALUES (20,1,'YOKDIL','YÖKDİL',NULL,'PUAN',100.00,5,20);
 
 -- 10. dil_sinavi_denklikleri: Sınav sonuçlarının KPDS/ÜDS/YDS/e-YDS karşılıkları (Tablo 1-15)
 INSERT INTO `dil_sinavi_denklikleri` (`id`, `dil_sinavi_id`, `kod`, `etiket`, `alt_sinir`, `puan`, `sira`) VALUES (1,5,'A','A',NULL,100.00,1);

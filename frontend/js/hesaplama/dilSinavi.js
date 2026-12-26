@@ -22,7 +22,7 @@ function beyanTarihi(deger) {
 }
 
 /**
- * Sınav sonucunun KPDS/ÜDS/YDS/e-YDS karşılığı. ÖSYM sınavlarının (`dil` boş) puanı doğrudan sayılır.
+ * Sınav sonucunun KPDS/ÜDS/YDS/e-YDS karşılığı. Merkezi sınavların (`dil` boş: KPDS, ÜDS, YDS, e-YDS, YÖKDİL) puanı doğrudan sayılır.
  * Puanlı sınavda puanı aşmayan en yüksek denklik satırı geçerlidir (ara değer hesaplanmaz).
  * @param {DilSinavi} sinav
  * @param {Object<string, any>} beyanlar
@@ -50,11 +50,12 @@ function karsilikBul(sinav, beyanlar) {
  * @param {DilSinavi[]} sinavlar
  * @param {Object<string, any>} beyanlar DIL_SINAVI, DIL_SINAV_TARIHI, DIL_PUANI ya da DIL_DUZEYI, DIL_GECERLILIK_SONU
  * @param {Date} basvuruTarihi
- * @returns {{ durum: DilDurumu, sinav: string|null, karsilik: number|null, puan: number, gecerlilikSonu: string|null }}
+ * @returns {{ durum: DilDurumu, sinav: string|null, karsilik: number|null, puan: number, gecerlilikSonu: string|null, dogrudan: boolean }}
+ *   `dogrudan`: puan denklik tablosu kullanılmadan sayıldı
  */
 export function dilSinaviDegerlendir(sinavlar, beyanlar, basvuruTarihi) {
   const sinav = sinavlar.find((s) => s.kod === beyanlar.DIL_SINAVI);
-  if (!sinav) return { durum: 'SINAV_YOK', sinav: null, karsilik: null, puan: 0, gecerlilikSonu: null };
+  if (!sinav) return { durum: 'SINAV_YOK', sinav: null, karsilik: null, puan: 0, gecerlilikSonu: null, dogrudan: false };
 
   const sinavTarihi = beyanTarihi(beyanlar.DIL_SINAV_TARIHI);
   let son = sinav.dil === null ? null : beyanTarihi(beyanlar.DIL_GECERLILIK_SONU);
@@ -75,5 +76,6 @@ export function dilSinaviDegerlendir(sinavlar, beyanlar, basvuruTarihi) {
     karsilik,
     puan: durum === 'GECERLI' && karsilik !== null ? karsilik : 0,
     gecerlilikSonu: son === null ? null : son.toISOString().slice(0, 10),
+    dogrudan: sinav.dil === null,
   };
 }

@@ -72,20 +72,20 @@ export function dilSinaviAlani(alan, sinavlar, beyanlar, onDegis) {
     const onceki = seciliSinav();
     yaz('DIL_SINAVI', kod || undefined);
     const yeni = seciliSinav();
-    // KPDS/ÜDS/YDS/e-YDS puanları aynı ölçektedir; başka sınava geçince önceki sonuç ve tarihler taşınmaz.
+    // Merkezi sınavların puanları aynı ölçektedir; başka sınava geçince önceki sonuç ve tarihler taşınmaz.
     const ayniOlcek = yeni?.dil === null && (onceki === undefined || onceki.dil === null);
     if (!ayniOlcek) for (const k of ['DIL_PUANI', 'DIL_DUZEYI', 'DIL_SINAV_TARIHI', 'DIL_GECERLILIK_SONU']) yaz(k, undefined);
     sonucAlanlariniKur();
   }
 
-  const osym = sinavlar.filter((s) => s.dil === null);
+  const merkezi = sinavlar.filter((s) => s.dil === null);
   const diller = [...new Set(sinavlar.flatMap((s) => (s.dil === null ? [] : [s.dil])))];
   const secenek = (/** @type {DilSinavi} */ s) => el('option', { value: s.kod, metin: s.ad });
   const sinavSecimi = secimAlani({
     etiketMetni: 'Sınav',
     deger: yerel.DIL_SINAVI,
     secenekler: [
-      el('optgroup', { label: 'ÖSYM sınavları' }, osym.map(secenek)),
+      el('optgroup', { label: 'Merkezi sınavlar' }, merkezi.map(secenek)),
       ...diller.map((dil) => el('optgroup', { label: dil }, sinavlar.filter((s) => s.dil === dil).map(secenek))),
     ],
     onDegis: sinavDegis,

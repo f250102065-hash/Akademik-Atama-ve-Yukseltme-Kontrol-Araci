@@ -929,5 +929,15 @@
         "puan": 45
       }
     ]
+  },
+  {
+    "kod": "YOKDIL",
+    "ad": "YÖKDİL",
+    "dil": null,
+    "giris": "PUAN",
+    "ustPuan": 100,
+    "gecerlilikYil": 5,
+    "sira": 20,
+    "denklikler": []
   }
 ]

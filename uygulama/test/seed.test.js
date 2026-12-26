@@ -1121,8 +1121,8 @@ describe('dil-sinavlari.json (ÖSYM Eşdeğerlikler Dokümanı, 11.03.2025)', ()
   /** @param {string} kod */
   const tablo = (kod) => sinavlar.find((s) => s.kod === kod).denklikler.map((/** @type {any} */ d) => [d.etiket, d.puan]);
 
-  test('4 ÖSYM sınavı ve 15 eşdeğer sınav vardır; hepsi 5 yıl geçerlidir', () => {
-    expect(sinavlar.filter((s) => s.dil === null).map((s) => s.ad)).toEqual(['YDS', 'e-YDS', 'KPDS', 'ÜDS']);
+  test('5 merkezi sınav ve 15 eşdeğer sınav vardır; hepsi 5 yıl geçerlidir', () => {
+    expect(sinavlar.filter((s) => s.dil === null).map((s) => s.ad)).toEqual(['YDS', 'e-YDS', 'KPDS', 'ÜDS', 'YÖKDİL']);
     expect(sinavlar.filter((s) => s.dil !== null).map((s) => [s.kod, s.denklikler.length])).toEqual([
       ['CAMBRIDGE_C2', 3], ['CAMBRIDGE_C1', 3], ['LINGUASKILL', 14], ['TOEFL_IBT', 13], ['PTE_ACADEMIC', 13],
       ['OXFORD_ADVANCED', 13], ['OXFORD', 12], ['TESTDAF', 3], ['DSD_II', 2], ['TELC', 12], ['GOETHE', 12],

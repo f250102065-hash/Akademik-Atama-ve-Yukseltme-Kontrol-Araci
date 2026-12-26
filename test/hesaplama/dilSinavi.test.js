@@ -13,10 +13,10 @@ const degerlendir = (beyanlar, basvuru = BASVURU) => dilSinaviDegerlendir(json.d
 const TARIH = { DIL_SINAV_TARIHI: '2025-05-01' };
 
 describe('dilSinaviDegerlendir', () => {
-  test.each(['YDS', 'E_YDS', 'KPDS', 'UDS'])('%s puanı doğrudan sayılır', (kod) => {
+  test.each(['YDS', 'E_YDS', 'KPDS', 'UDS', 'YOKDIL'])('%s puanı doğrudan sayılır', (kod) => {
     expect(degerlendir({ DIL_SINAVI: kod, DIL_PUANI: 72.5, ...TARIH })).toEqual({
       durum: 'GECERLI', sinav: json.dilSinavlari.find((/** @type {any} */ s) => s.kod === kod).ad,
-      karsilik: 72.5, puan: 72.5, gecerlilikSonu: '2030-05-01',
+      karsilik: 72.5, puan: 72.5, gecerlilikSonu: '2030-05-01', dogrudan: true,
     });
   });
 
@@ -94,7 +94,7 @@ describe('dil koşulu (Madde 2.6)', () => {
 
   test('dil koşulu varken sınav listesi yoksa kural seti kurulamaz', () => {
     const { dilSinavlari, ...eksik } = json;
-    expect(dilSinavlari.length).toBe(19);
+    expect(dilSinavlari.length).toBe(20);
     expect(() => KuralSeti.jsondanOlustur(eksik).kosullar('DOCENT', 'MUH')).toThrow(/sınav listesi/);
   });
 });
